@@ -9,6 +9,7 @@ It reads how your posts and ads perform, makes the next creative from it, and st
 - Homepage: https://trycontinuum.ai/ — Overview of Organic+, Performance+, and Creative Automation with interactive demos, pricing (Organic+ $30/mo, Performance+ $300/mo, Creative Automation custom, run as a managed pilot), and founders.
 - Social+ Plugin: https://trycontinuum.ai/social-plus — AI-powered community management and content generation plugin built for Claude.
 - Design Automation: https://trycontinuum.ai/technology — In-depth look at our template scaling, automated brand spec validation, and multi-channel asset generation.
+- Aüle: https://aule.trycontinuum.ai/docs — Desktop app, command line and MCP server that turns After Effects, Photoshop, Illustrator, Premiere and Figma files into versioned templates and renders the variations in Continuum's cloud. In early access. Agent-readable index: https://aule.trycontinuum.ai/llms.txt
 
 ## Audience
 - Marketing leaders
