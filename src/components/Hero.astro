@@ -1,12 +1,61 @@
 ---
-import { HeroStage } from './react/HeroStage';
-import LogoCloud from './LogoCloud.astro';
+import BrandPreview from './BrandPreview.astro';
 ---
-
-<section class="dark hero-section relative z-0 min-h-[100dvh] overflow-hidden bg-[var(--night)]">
-  <HeroStage client:load />
-
-  <div id="logos" class="hero-copy-in absolute inset-x-0 bottom-6 md:bottom-8 z-20" style="animation-delay:2.1s">
-    <LogoCloud class="w-full" />
+<section class="launch dark" aria-labelledby="intro">
+  <picture aria-hidden="true">
+    <source media="(min-width: 1024px)" srcset="/assets/hero/horizon-wide.avif" />
+    <source media="(min-width: 600px)" srcset="/assets/hero/horizon-tablet.avif" />
+    <img src="/assets/hero/horizon-phone.avif" alt="" fetchpriority="high" />
+  </picture>
+  <div class="intro">
+    <h1 id="intro">Make more of<br />what works.</h1>
+    <p>Continuum uses your campaign results to draft Instagram posts and build Meta ads. You decide what goes live.</p>
+    <BrandPreview />
+    <a class="explore" href="#product">Explore the product <span aria-hidden="true">↓</span></a>
   </div>
 </section>
+
+<style>
+  .launch {
+    --rim: clamp(12rem, 20vw, 24rem);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin-inline: clamp(.5rem,1vw,1.25rem);
+    border-radius: clamp(1rem,2vw,2rem);
+    color: #faf9f6;
+    background: #0b0b0f;
+    display: grid;
+    place-items: center;
+    min-height: max(40rem,calc(100svh - 6rem));
+    padding: clamp(4rem, 9svh, 9rem) 1.3rem var(--rim);
+    text-align: center;
+  }
+  picture { position: absolute; z-index: -1; inset: auto 0 0; height: calc(var(--rim) + 2rem); overflow: hidden; mask-image: linear-gradient(transparent,black 46%); }
+  picture img {
+    position: absolute; left: 50%; top: 65%; width: 144%; max-width: none;
+    translate: -39% -33%; transform-origin: 29% 154%;
+  }
+  .intro { width: min(100%, 42rem); }
+  h1 { font: 400 clamp(3.65rem,6.5vw,7rem)/.96 var(--font-display); letter-spacing: -.029em; }
+  p { max-width: 49ch; margin: 1.4rem auto 2rem; font-size: clamp(1rem,1.38vw,1.25rem); line-height: 1.45; color: #c4c4cd; text-wrap: balance; }
+  .explore { display: inline-flex; gap: .55rem; align-items: center; margin-top: 1rem; padding: .5rem; font-size: .94rem; }
+  .explore:hover { text-decoration: underline; text-underline-offset: .3rem; }
+  @media (max-width: 1023px) {
+    picture img { width: 148%; translate: -40% -52%; transform-origin: 40% 224%; }
+  }
+  @media (max-width: 599px) {
+    .launch { min-height: max(36rem,calc(100svh - 4.75rem)); --rim: clamp(10rem,24svh,13rem); padding-inline: 1rem; }
+    picture img { width: 155%; transform-origin: 40% 218%; }
+    h1 { font-size: clamp(2.65rem,11.5vw,4rem); }
+    p { max-width: 33ch; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    picture img { animation: orbit 4s ease-out; }
+    @keyframes orbit { from { rotate: -4deg; } }
+    @media (pointer: fine) {
+      picture img { transition: rotate 1.4s cubic-bezier(.22,1,.36,1); }
+      picture:hover img { rotate: 2deg; }
+    }
+  }
+</style>

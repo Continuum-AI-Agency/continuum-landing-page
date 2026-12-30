@@ -12,7 +12,7 @@ const stats = [
 
 <section id="results" class="scroll-mt-20 bg-transparent py-24 md:py-32" aria-labelledby="results-title">
   <div class="mx-auto max-w-7xl px-4 md:px-6">
-    <h2 id="results-title" class="max-w-3xl text-balance font-display text-h2 font-bold text-foreground">Measured, not demoed.</h2>
+    <h2 id="results-title" class="max-w-3xl text-balance font-display text-h2 font-medium text-foreground">What changed over eight weeks</h2>
     <p class="mt-5 max-w-[46ch] text-lead text-muted-foreground">
       A fashion e-commerce retailer ran Continuum head-to-head against a leading ad platform’s own automation for eight weeks.
     </p>
@@ -21,7 +21,7 @@ const stats = [
       {stats.map((s) => (
         <div class="flex flex-col sm:px-8 sm:first:pl-0">
           <dt class="order-2 mt-3 max-w-[24ch] text-base text-muted-foreground">{s.label}<sup class="ml-0.5 text-brand-violet">1</sup></dt>
-          <dd class="sv-print font-display text-[clamp(3.5rem,2.5rem+4vw,6rem)] font-bold leading-none tracking-[-0.04em] text-foreground tabular-nums">
+          <dd class="font-display text-[clamp(3.5rem,2.5rem+4vw,6rem)] font-medium leading-none tracking-[-0.04em] text-foreground tabular-nums">
             {s.value}
           </dd>
         </div>

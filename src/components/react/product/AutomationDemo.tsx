@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { EASE, Pilot, ProductWindow, RATIO, RunItCta, useAutoplay, wait, type Format, type Photo } from "./shared";
+import { DemoPlayback, EASE, Pilot, ProductWindow, RATIO, RunItCta, useAutoplay, wait, type Format, type Photo } from "./shared";
 import { cn } from "@/lib/utils";
 
 type FieldKey = "headline" | "keyColor" | "product" | "price";
@@ -92,10 +92,9 @@ const Chain = ({ short }: { short?: boolean }) => (
   </span>
 );
 
-// ── The rendered creative (one MP4 per format; the loop stands in for its motion) ──
-function PromoCreative({ v, photo, format, loop }: { v: Values; photo?: Photo; format: Format; loop?: boolean }) {
+// ── The rendered creative (one MP4 per format; the preview is a settled still) ──
+function PromoCreative({ v, photo, format }: { v: Values; photo?: Photo; format: Format }) {
   const key = v.keyColor || "#16162a";
-  const still = "motion-reduce:animate-none";
   return (
     <div className="@container flex w-full flex-col overflow-hidden bg-white text-[#16162a] shadow-sm" style={{ aspectRatio: RATIO[format] }}>
       <div className="flex h-[12%] shrink-0 items-center justify-center text-[5cqw] font-semibold tracking-tight text-white" style={{ background: key }}>
@@ -105,14 +104,14 @@ function PromoCreative({ v, photo, format, loop }: { v: Values; photo?: Photo; f
         {photo && <img src={photo.src} alt="" width={640} height={640} loading="lazy" className="size-full rounded-[1cqw] object-cover" />}
         {v.price && (
           <span
-            className={cn("absolute right-[2cqw] top-[2cqw] flex size-[22cqw] items-center justify-center rounded-full text-[6.5cqw] font-bold tabular-nums text-white", loop && `forge-loop-pop ${still}`)}
+            className="absolute right-[2cqw] top-[2cqw] flex size-[22cqw] items-center justify-center rounded-full text-[6.5cqw] font-bold tabular-nums text-white"
             style={{ background: key }}
           >
             {v.price}
           </span>
         )}
       </div>
-      <p className={cn("px-[5cqw] py-[4cqw] text-center text-[8cqw] font-bold uppercase leading-none", loop && `forge-loop-rise ${still}`)}>
+      <p className="px-[5cqw] py-[4cqw] text-center text-[8cqw] font-bold uppercase leading-none">
         {v.headline || " "}
       </p>
     </div>
@@ -132,6 +131,7 @@ export function AutomationDemo({ photos }: { photos: Photo[] }) {
   const [writes, setWrites] = useState(true);
   const [progress, setProgress] = useState([0, 0, 0]);
   const [decision, setDecision] = useState<Decision>("pending");
+  const action = useRef(0);
 
   const photoByKey = new Map(photos.map((p) => [p.key, p]));
   const running = step === "running";
@@ -140,18 +140,22 @@ export function AutomationDemo({ photos }: { photos: Photo[] }) {
   const stepIndex = STEPS.findIndex(([id]) => id === step);
 
   // Every beat is the handler a click runs; the script below only calls them in order.
-  const drop = async () => {
+  const drop = async (alive?: () => boolean, signal?: AbortSignal) => {
+    const id = ++action.current;
     setTpl("reading");
-    await wait(1400);
-    setTpl("mapping");
+    await wait(1400, signal);
+    if (action.current === id && (!alive || alive())) setTpl("mapping");
   };
   const apply = () => setTpl("published");
   const openTray = () => setStep("review");
-  const next = async () => {
+  const next = async (alive?: () => boolean, signal?: AbortSignal) => {
+    if (step === "running") return;
     if (step !== "confirm") return setStep(step === "review" ? "deliver" : "confirm");
+    const id = ++action.current;
     setStep("running");
     for (const [i, pct] of RUN) {
-      await wait(450);
+      await wait(450, signal);
+      if (action.current !== id || (alive && !alive())) return;
       setProgress((p) => p.map((v, j) => (j === i ? pct : v)));
     }
   };
@@ -162,11 +166,12 @@ export function AutomationDemo({ photos }: { photos: Photo[] }) {
     focus(`forge-tab-${t}`);
   };
   const decide = async (approve: boolean) => {
+    const id = ++action.current;
     focus("forge-outcome");
     if (!approve) return setDecision("rejected");
     setDecision("publishing");
     await wait(900);
-    setDecision(writes ? "published" : "previewed");
+    if (action.current === id) setDecision(writes ? "published" : "previewed");
   };
   const setValue = (row: Row, key: FieldKey, value: string) =>
     setRows((all) =>
@@ -181,27 +186,51 @@ export function AutomationDemo({ photos }: { photos: Photo[] }) {
 
   // In view: read the project, answer it, render three rows and stop at the approval.
   const windowRef = useRef<HTMLDivElement>(null);
+  const reset = () => {
+    action.current++;
+    setTab("templates");
+    setTpl("empty");
+    setFont("");
+    setSelected("b");
+    setFormat("4:5");
+    setStep(null);
+    setFinal(false);
+    setWrites(true);
+    setProgress([0, 0, 0]);
+    setDecision("pending");
+  };
+  const settle = () => {
+    action.current++;
+    setTab("renders");
+    setTpl("published");
+    setFont("geist");
+    setStep("running");
+    setFinal(true);
+    setProgress([100, 100, 100]);
+    setDecision("pending");
+  };
+
   const act = useRef({ drop, apply, openTray, next });
   act.current = { drop, apply, openTray, next };
-  useAutoplay(windowRef, async (alive) => {
+  const autoplay = useAutoplay(windowRef, async (alive, signal) => {
     const beats: [number, () => unknown][] = [
-      [700, () => act.current.drop()],
+      [700, () => act.current.drop(alive, signal)],
       [2000, () => setFont("geist")],
       [900, () => act.current.apply()],
       [900, () => setTab("render")], // setTab, not go(): the script never moves the visitor's focus.
       [1100, () => act.current.openTray()],
-      [1000, () => act.current.next()],
-      [2400, () => act.current.next()],
+      [1000, () => act.current.next(alive, signal)],
+      [2400, () => act.current.next(alive, signal)],
       [700, () => setFinal(true)],
-      [900, () => act.current.next()],
+      [900, () => act.current.next(alive, signal)],
       [3800, () => setTab("renders")],
     ];
     for (const [ms, beat] of beats) {
-      await wait(ms);
+      await wait(ms, signal);
       if (!alive()) return;
-      beat();
+      await beat();
     }
-  });
+  }, reset, settle);
 
   const current = rows.find((r) => r.id === selected) ?? rows[0];
   const currentValues = effectiveValues(rows, current.id);
@@ -227,7 +256,7 @@ export function AutomationDemo({ photos }: { photos: Photo[] }) {
       <div className="flex flex-col gap-3">
         <Button
           variant="outline"
-          onClick={drop}
+          onClick={() => void drop()}
           disabled={tpl !== "empty"}
           focusableWhenDisabled
           className="h-auto w-full flex-col gap-2 whitespace-normal rounded-lg border-dashed py-5 text-center aria-disabled:opacity-50"
@@ -265,7 +294,7 @@ export function AutomationDemo({ photos }: { photos: Photo[] }) {
             </div>
             {tpl === "reading" ? (
               <div className="h-2 w-full overflow-hidden rounded-full bg-secondary/20" role="progressbar" aria-label="Reading layers" aria-valuetext="Working out how much there is to do">
-                <div className="h-full w-1/3 animate-[forge-indeterminate_1.4s_ease-in-out_infinite] rounded-full bg-primary motion-reduce:w-full motion-reduce:animate-none motion-reduce:opacity-60" />
+                <div className="h-full w-1/3 animate-[forge-indeterminate_1.4s_ease-in-out_1] rounded-full bg-primary motion-reduce:w-full motion-reduce:animate-none motion-reduce:opacity-60" />
               </div>
             ) : (
               <>
@@ -433,11 +462,11 @@ export function AutomationDemo({ photos }: { photos: Photo[] }) {
         Open Render ledger <ArrowRight aria-hidden="true" />
       </Button>
     ) : step === "confirm" ? (
-      <Button size="sm" variant="cta" onClick={next}>
+      <Button size="sm" variant="cta" onClick={() => void next()}>
         <Play aria-hidden="true" /> Render {FILES} files
       </Button>
     ) : (
-      <Button size="sm" onClick={next}>
+      <Button size="sm" onClick={() => void next()}>
         Next: {step === "review" ? "deliver" : "confirm"}
       </Button>
     );
@@ -585,7 +614,7 @@ export function AutomationDemo({ photos }: { photos: Photo[] }) {
               transition={{ duration: 0.18, ease: EASE }}
               className={format === "1:1" ? "w-[216px]" : format === "4:5" ? "w-[192px]" : "w-[136px]"}
             >
-              <PromoCreative v={currentValues} photo={photoByKey.get(currentValues.product ?? "")} format={format} loop />
+              <PromoCreative v={currentValues} photo={photoByKey.get(currentValues.product ?? "")} format={format} />
             </motion.div>
           </AnimatePresence>
         </div>
@@ -683,7 +712,7 @@ export function AutomationDemo({ photos }: { photos: Photo[] }) {
   );
 
   return (
-    <ProductWindow ref={windowRef} path={["Continuum", "Forge", tabLabel]} badge={<Pilot />}>
+    <ProductWindow ref={windowRef} path={["Continuum", "Forge", tabLabel]} badge={<Pilot />} playback={<DemoPlayback {...autoplay} />}>
       <div role="tablist" aria-label="Forge" className="flex h-10 items-center gap-1 border-b border-border px-2">
         {TABS.map(([id, label]) => (
           <button

@@ -6,6 +6,7 @@ Continuum uses performance data to make better creative for organic social, paid
 It reads how your posts and ads perform, makes the next creative from it, and stages new Meta ads paused for your approval.
 
 ## Key Pages
+- Documentation: https://docs.trycontinuum.ai/ — Product guides and connector setup.
 - Homepage: https://trycontinuum.ai/ — Overview of Organic+, Performance+, and Creative Automation with interactive demos, pricing (Organic+ $30/mo, Performance+ $300/mo, Creative Automation custom, run as a managed pilot), and founders.
 - Social+ Plugin: https://trycontinuum.ai/social-plus — AI-powered community management and content generation plugin built for Claude.
 - Design Automation: https://trycontinuum.ai/technology — In-depth look at our template scaling, automated brand spec validation, and multi-channel asset generation.

@@ -30,6 +30,7 @@ export function ProductWindow({
   path,
   badge,
   actions,
+  playback,
   children,
   className,
   ref,
@@ -37,6 +38,7 @@ export function ProductWindow({
   path: string[];
   badge?: ReactNode;
   actions?: ReactNode;
+  playback: ReactNode;
   children: ReactNode;
   className?: string;
   ref?: Ref<HTMLDivElement>;
@@ -63,30 +65,56 @@ export function ProductWindow({
         </div>
         {actions && <div className="ml-auto flex shrink-0 items-center">{actions}</div>}
       </div>
+      {playback}
       <MotionConfig reducedMotion="user">{children}</MotionConfig>
     </div>
   );
 }
 
+type AutoplayControls = {
+  active: boolean;
+  playing: boolean;
+  reduced: boolean;
+  replay: () => void;
+  skip: () => void;
+};
+
+/** Compact controls for the illustrative run; the product window remains usable without autoplay. */
+export function DemoPlayback({ playing, replay, skip }: AutoplayControls) {
+  return (
+    <div data-playback className="flex flex-wrap items-center gap-2 border-b border-border bg-muted/30 px-3 text-xs text-muted-foreground" role="group" aria-label="Demo playback">
+      <span className="mr-auto">Sample · Aurel Audio</span>
+      <button type="button" onClick={replay} className="min-h-10 px-2 font-medium text-foreground hover:underline">
+        <span className="motion-reduce:hidden">Replay</span>
+        <span className="hidden motion-reduce:inline">Reset</span>
+      </button>
+      <button type="button" onClick={skip} className="min-h-10 px-2 font-medium text-foreground hover:underline">
+        {playing ? "Skip" : "Show result"}
+      </button>
+    </div>
+  );
+}
+
 /** Streams `text` in like a model reply; instant under reduced motion. Screen readers get the full text once. */
-export function Typed({ text, onDone }: { text: string; onDone?: () => void }) {
+export function Typed({ text, onDone, paused = false }: { text: string; onDone?: () => void; paused?: boolean }) {
   const reduce = useReducedMotion();
-  const [n, setN] = useState(reduce ? text.length : 0);
+  const [n, setN] = useState(0);
 
   useEffect(() => {
-    if (n >= text.length) {
+    if (paused) return;
+    if (reduce || n >= text.length) {
       onDone?.();
       return;
     }
     const t = setTimeout(() => setN((v) => Math.min(text.length, v + 3)), 16);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [n]);
+  }, [n, paused, reduce, text.length]);
 
   return (
     <>
       <span className="sr-only">{text}</span>
-      <span aria-hidden="true">{text.slice(0, n)}</span>
+      <span aria-hidden="true">{reduce ? text : text.slice(0, n)}</span>
       {n < text.length && (
         // The streaming caret, like a Jaina reply mid-stream.
         <span aria-hidden="true" className="ml-px inline-block h-[1em] w-[2px] translate-y-[2px] animate-pulse rounded-full bg-primary/70" />
@@ -130,47 +158,95 @@ export function Tween({
   return <>{format(shown)}</>;
 }
 
-/**
- * Plays a demo's script once, the first time its window's top passes 60% of the viewport, so the
- * payoff never waits on a click. (Not "N% in view": on a phone the Organic window is taller than
- * the screen, so a share-of-element threshold never fires.) The first pointer or key press inside
- * the window hands control to the visitor and stops the script. Nothing autoplays under reduced
- * motion.
- */
-export function useAutoplay(ref: RefObject<HTMLElement | null>, script: (alive: () => boolean) => Promise<void>) {
-  const reduce = useReducedMotion();
-  const inView = useInView(ref, { once: true, margin: "0px 0px -40% 0px" });
-  const touched = useRef(false);
-  const latest = useRef(script);
-  latest.current = script;
+type AutoplayScript = (alive: () => boolean, signal: AbortSignal) => Promise<void>;
 
+// Only the first visit starts a run. Each new run owns its timers and stops at the review step.
+export function useAutoplay(
+  ref: RefObject<HTMLElement | null>,
+  script: AutoplayScript,
+  reset: () => void,
+  settle: () => void,
+): AutoplayControls {
+  const reduced = !!useReducedMotion();
+  const inView = useInView(ref);
+  const [hidden, setHidden] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const active = inView && !hidden;
+  const started = useRef(false);
+  const controller = useRef<AbortController | null>(null);
+
+  function cancel() {
+    controller.current?.abort();
+    controller.current = null;
+    setPlaying(false);
+  }
+
+  function skip() {
+    started.current = true;
+    cancel();
+    settle();
+  }
+
+  function replay() {
+    started.current = true;
+    cancel();
+    reset();
+    if (reduced || document.hidden) return;
+    const run = new AbortController();
+    controller.current = run;
+    setPlaying(true);
+    void script(() => !run.signal.aborted, run.signal).finally(() => {
+      if (controller.current === run) cancel();
+    });
+  }
+
+  const handlers = useRef({ replay, skip });
+  handlers.current = { replay, skip };
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const take = () => {
-      touched.current = true;
-    };
+    const el = ref.current!;
+    function take(event: Event) {
+      if ((event.target as Element).closest("[data-playback]")) return;
+      started.current = true;
+      if (controller.current) handlers.current.skip();
+    }
+    const update = () => setHidden(document.hidden);
+    update();
+    document.addEventListener("visibilitychange", update);
     el.addEventListener("pointerdown", take);
     el.addEventListener("keydown", take);
     return () => {
+      document.removeEventListener("visibilitychange", update);
       el.removeEventListener("pointerdown", take);
       el.removeEventListener("keydown", take);
+      controller.current?.abort();
+      controller.current = null;
     };
   }, [ref]);
 
   useEffect(() => {
-    if (!inView || reduce) return;
-    let cancelled = false;
-    void latest.current(() => !cancelled && !touched.current);
-    return () => {
-      cancelled = true;
-    };
-  }, [inView, reduce]);
+    if ((reduced || !active) && controller.current) handlers.current.skip();
+    if (!started.current && active) {
+      if (reduced) handlers.current.skip();
+      else handlers.current.replay();
+    }
+  }, [active, reduced]);
 
-  return inView;
+  return { active, playing, reduced, replay, skip };
 }
 
-export const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+export const wait = (ms: number, signal?: AbortSignal) =>
+  new Promise<boolean>((resolve) => {
+    if (signal?.aborted) return resolve(false);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const finish = (completed: boolean) => {
+      if (timer) clearTimeout(timer);
+      signal?.removeEventListener("abort", abort);
+      resolve(completed);
+    };
+    const abort = () => finish(false);
+    signal?.addEventListener("abort", abort, { once: true });
+    timer = setTimeout(() => finish(true), ms);
+  });
 
 // ── Creative: one post, rendered at any network's native shape ──────────────
 // Read-only. Type is sized in cqmin, so it fits portrait and landscape frames alike.

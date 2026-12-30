@@ -21,18 +21,24 @@ const photos = [
 ];
 ---
 
-<section id="product" class="bg-transparent py-16 md:py-32">
+<section id="product" class="py-16 md:py-24">
   <div class="mx-auto max-w-7xl px-4 md:px-6">
-    <h2 class="max-w-3xl text-balance font-display text-h2 font-bold text-foreground">Data in. Better creative out.</h2>
-    <p class="mt-4 max-w-[52ch] text-base text-muted-foreground md:mt-5 md:text-lead">
-      Continuum reads how your posts and ads perform and makes the next creative from it: organic, then paid media on Meta, then production from your own design files. New ads ship paused.
-    </p>
+    <h2 class="max-w-3xl text-balance font-display text-h2 font-medium text-foreground">See what happens after a post takes off.</h2>
+    <nav class="chapters" aria-label="Product demos">
+      <a href="#organic">Organic+</a>
+      <a href="#performance">Performance+</a>
+      <a href="#automation">Creative+</a>
+    </nav>
 
-    <article id="organic" class="mt-12 md:mt-28 scroll-mt-24" aria-labelledby="organic-title">
-      <p class="font-display text-base font-semibold text-brand-violet">Organic+</p>
-      <h3 id="organic-title" class="mt-1 max-w-3xl text-balance font-display text-h3 font-bold text-foreground">Plan from the trends. Score every hook.</h3>
-      <p class="mt-2 max-w-[46ch] text-base text-muted-foreground md:mt-3 md:text-lead">Approve a week planned from your market's trends. Every hook is scored against your best posts before you schedule it.</p>
-      <div class="sv-settle mt-6 md:mt-8">
+    <article id="organic" aria-labelledby="organic-title">
+      <div class="outcome">
+        <div>
+          <h3 id="organic-title">Plan a week of posts</h3>
+          <p>See which hooks match your best posts. Review the draft and pick a day to publish it.</p>
+        </div>
+        <a href="https://docs.trycontinuum.ai/organic/calendar">Read the guide ↗</a>
+      </div>
+      <div>
         <OrganicDemo client:visible={{ rootMargin: '300px' }} photos={photos} />
       </div>
       <p class="mt-3 max-w-[80ch] text-xs leading-relaxed text-muted-foreground">
@@ -41,29 +47,37 @@ const photos = [
       <p class="handoff">Instagram posts that beat your median run as paused Meta ads, likes and comments included.</p>
     </article>
 
-    <article id="performance" class="mt-12 md:mt-28 scroll-mt-24" aria-labelledby="performance-title">
-      <p class="font-display text-base font-semibold text-brand-violet">Performance+</p>
-      <h3 id="performance-title" class="mt-1 max-w-3xl text-balance font-display text-h3 font-bold text-foreground">The Optimizer proposes. Jaina explains. You approve.</h3>
-      <p class="mt-2 max-w-[46ch] text-base text-muted-foreground md:mt-3 md:text-lead">Jaina reads your Meta account and answers with the numbers. The Optimizer proposes budget moves inside your caps, and a person approves them. New ads land paused.</p>
-      <div class="sv-settle mt-6 md:mt-8">
+    <article id="performance" aria-labelledby="performance-title">
+      <div class="outcome">
+        <div>
+          <h3 id="performance-title">Review a budget move</h3>
+          <p>Move $90 a day from one ad set to another. The total stays the same. You can approve the change or leave the budget alone.</p>
+        </div>
+        <a href="https://docs.trycontinuum.ai/performance/optimizer">Read the guide ↗</a>
+      </div>
+      <div>
         <PerformanceDemo client:visible={{ rootMargin: '300px' }} photos={photos} />
       </div>
       <p class="handoff">When creative tires, Jaina can queue a Forge render. It reaches Meta paused, after your sign-off. <span class="pilot">Pilot</span></p>
     </article>
 
-    <article id="automation" class="mt-12 md:mt-28 scroll-mt-24" aria-labelledby="automation-title">
-      <p class="font-display text-base font-semibold text-brand-violet">Creative Automation</p>
-      <h3 id="automation-title" class="mt-1 max-w-3xl text-balance font-display text-h3 font-bold text-foreground">Your design files in. Paused Meta ads out.</h3>
-      <p class="mt-2 max-w-[46ch] text-base text-muted-foreground md:mt-3 md:text-lead">Bring your After Effects project. Forge maps the layers, renders every row in every format, and stages each row on your Meta ad set as a paused ad once you approve.</p>
-      <div class="sv-settle mt-6 md:mt-8">
+    <article id="automation" aria-labelledby="automation-title">
+      <div class="outcome">
+        <div>
+          <h3 id="automation-title">Turn a design into a campaign</h3>
+          <p>Pick the layers that change in an After Effects template. Preview each format before you send the variations to Meta as paused ads.</p>
+        </div>
+        <a href="https://docs.trycontinuum.ai/forge/overview">Read the guide ↗</a>
+      </div>
+      <div>
         <AutomationDemo client:visible={{ rootMargin: '300px' }} photos={photos} />
       </div>
-      <p class="handoff">The paused ad lands in the account Jaina already reads. The next cycle starts there.</p>
+      <p class="handoff">Creative automation is available as a managed pilot.</p>
     </article>
 
     <!-- What a buyer asks before booking: control, brand, setup. Each line is something the app does today. -->
     <div class="mt-12 border-t border-border pt-8 md:mt-24 md:pt-10">
-      <h3 class="font-display text-xl font-bold text-foreground md:text-2xl">Run it on your own account.</h3>
+      <h3 class="font-display text-xl font-bold text-foreground md:text-2xl">What stays in your hands</h3>
       <dl class="mt-5 grid gap-5 sm:grid-cols-3 sm:gap-10 md:mt-6">
         <div>
           <dt class="inline text-sm font-semibold text-foreground sm:block">Control<span class="sm:hidden">.</span></dt>
@@ -83,7 +97,35 @@ const photos = [
   </div>
 </section>
 
+<script>
+  const articles = [...document.querySelectorAll<HTMLElement>('#product article')];
+  const choices = document.querySelectorAll<HTMLAnchorElement>('.chapters a');
+  function selectChapter() {
+    const current = articles.find(article => '#' + article.id === location.hash);
+    if (!current && articles.some(article => article.hidden)) return;
+    const selected = current ?? articles[0];
+    articles.forEach(article => article.hidden = article !== selected);
+    choices.forEach(link => {
+      if (link.hash === '#' + selected.id) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+    if (current) current.scrollIntoView({ block: 'start' });
+  }
+  selectChapter();
+  window.addEventListener('hashchange', selectChapter);
+</script>
+
 <style>
+  .chapters { display: flex; flex-wrap: wrap; gap: .4rem clamp(.9rem,4vw,3rem); margin-top: 2rem; border-bottom: 1px solid var(--color-border); }
+  .chapters a { padding: .85rem 0; border-bottom: 2px solid transparent; color: var(--color-muted-foreground); font-size: clamp(.9rem,2vw,1.125rem); }
+  .chapters a[aria-current], .chapters a:hover { color: var(--color-foreground); border-color: #6652ff; }
+  article { scroll-margin-top: 5rem; }
+  .outcome { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding-block: 2rem; }
+  .outcome h3 { font: 500 clamp(1.7rem,3vw,2.4rem)/1.15 var(--font-display); }
+  .outcome p { max-width: 60ch; color: var(--color-muted-foreground); margin-top: .55rem; line-height: 1.5; }
+  .outcome a { font-weight: 700; color: #4935cc; }
+  .outcome a:hover { text-decoration: underline; }
+
   /* The thread between chapters: one quiet line saying where the work goes next. */
   .handoff {
     margin-top: 1rem;

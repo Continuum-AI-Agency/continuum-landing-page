@@ -38,158 +38,32 @@ const items = await Promise.all(
   }),
 );
 
-// Greedy masonry: each clip joins the shortest column (height in column widths). Columns 1-2 are
-// the only ones on mobile and fill first. Speed is per column so tall and short ones move alike.
-const SECONDS_PER_WIDTH = 13;
-const visibility = ['flex', 'flex', 'hidden sm:flex', 'hidden md:flex', 'hidden lg:flex'];
-const cols = visibility.map((v, i) => ({ items: [] as typeof items, units: 0, visibility: v, dir: i % 2 ? 'down' : 'up' }));
-for (const item of items) {
-  const col = cols.reduce((a, b) => (b.units < a.units ? b : a));
-  col.items.push(item);
-  col.units += item.h / item.w;
-}
 ---
-
-<section id="showcase" class="py-16 md:py-24 bg-transparent relative overflow-hidden z-10">
-  <h2 class="sr-only">Made on Continuum: clips from live campaigns</h2>
-  <div class="w-full max-w-none px-4 md:px-8 relative">
-    <div
-      id="showcase-grid"
-      class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6 lg:gap-8 h-[80vh] min-h-[500px] max-h-[1000px] overflow-hidden relative"
-    >
-      {cols.map((col) => (
-        <div class:list={['flex-col scroll-container', col.visibility]}>
-          <div
-            class:list={['flex flex-col gap-4 md:gap-6 lg:gap-8 pb-4 md:pb-6 lg:pb-8', `animate-scroll-${col.dir}`]}
-            style={`--dur: ${Math.round(col.units * SECONDS_PER_WIDTH)}s`}
-          >
-            {[...col.items, ...col.items].map((item, i) => (
-              <div
-                aria-hidden={i >= col.items.length ? 'true' : undefined}
-                class="w-full rounded-lg overflow-hidden bg-card border border-border/20 shadow-sm relative hover:border-primary/30 transition-colors duration-500"
-                style={`aspect-ratio: ${item.w} / ${item.h}`}
-              >
-                <video
-                  data-src={item.src}
-                  poster={item.poster}
-                  muted
-                  playsinline
-                  loop
-                  preload="none"
-                  disablepictureinpicture
-                  disableremoteplayback
-                  aria-label={item.label}
-                  class="w-full h-full object-cover block lazy-video"
-                ></video>
-              </div>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
+<section id="showcase" aria-labelledby="work-title" class="mx-auto max-w-7xl px-4 py-16 text-white md:px-6 md:py-24">
+  <h2 id="work-title" class="font-display text-h2 font-medium">Made with Continuum</h2>
+  <div class="work" role="region" aria-label="Campaign videos" tabindex="0">
+    {items.map(item => (
+      <video
+        src={item.src} poster={item.poster} width={item.w} height={item.h}
+        playsinline muted controls preload="none" loading="lazy" aria-label={item.label}
+      ></video>
+    ))}
   </div>
 </section>
-
 <style>
-  #showcase {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 80vh;
-  }
-
-  /* Fade the columns into the starfield instead of cutting them off. */
-  #showcase-grid {
-    mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent);
-  }
-
-  .scroll-container {
-    height: 100%;
-    overflow: hidden;
-  }
-
-  @keyframes scroll-up {
-    0% { transform: translateY(0); }
-    100% { transform: translateY(-50%); }
-  }
-
-  @keyframes scroll-down {
-    0% { transform: translateY(-50%); }
-    100% { transform: translateY(0); }
-  }
-
-  /* Each track is two copies of its column, padded by one gap, so -50% is exactly one copy. */
-  .animate-scroll-up {
-    animation: scroll-up var(--dur) linear infinite;
-  }
-
-  .animate-scroll-down {
-    animation: scroll-down var(--dur) linear infinite;
-  }
-
-
-  @media (prefers-reduced-motion: reduce) {
-    .animate-scroll-up,
-    .animate-scroll-down {
-      animation: none;
-      transform: none;
-    }
-  }
+  .work { display: flex; align-items: center; gap: 1rem; overflow-x: auto; padding: 2rem 0 1rem; scroll-snap-type: x proximity; }
+  video { flex: none; max-height: min(62svh,30rem); width: auto; max-width: min(78vw,28rem); border-radius: .85rem; scroll-snap-align: start; }
 </style>
-
 <script>
-  const MAX_PLAYING = 16; // every clip in view on a 5-column desktop plays
-  const root = document.getElementById('showcase-grid');
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  const initLazyVideos = () => {
-    if (!root || reduced) return;
-
-    const playing = new Set<HTMLVideoElement>();
-    const visible = new Set<HTMLVideoElement>();
-
-    const attachSource = (video: HTMLVideoElement) => {
-      const src = video.dataset.src;
-      if (!src || video.getAttribute('src')) return;
-      video.src = src;
-      video.load();
-    };
-
-    const playIfRoom = (video: HTMLVideoElement) => {
-      if (playing.has(video) || playing.size >= MAX_PLAYING) return;
-      playing.add(video);
-      const play = video.play();
-      if (play !== undefined) {
-        play.catch(() => playing.delete(video));
-      }
-    };
-
-    const fillSlots = () => {
-      for (const video of visible) {
-        if (playing.size >= MAX_PLAYING) break;
-        playIfRoom(video);
-      }
-    };
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const video = entry.target as HTMLVideoElement;
-          if (entry.isIntersecting) {
-            visible.add(video);
-            attachSource(video);
-            playIfRoom(video);
-          } else {
-            visible.delete(video);
-            video.pause();
-            playing.delete(video);
-          }
-        }
-        fillSlots();
-      },
-      { rootMargin: '80px 0px', threshold: 0.15 },
-    );
-
-    root.querySelectorAll('video.lazy-video').forEach((video) => observer.observe(video));
-  };
-
-  initLazyVideos();
+  const clips = document.querySelectorAll<HTMLVideoElement>('.work video');
+  const visibility = new IntersectionObserver(entries => {
+    for (const entry of entries) if (!entry.isIntersecting) (entry.target as HTMLVideoElement).pause();
+  });
+  clips.forEach(video => {
+    visibility.observe(video);
+    video.onplay = () => clips.forEach(other => { if (video !== other) other.pause(); });
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clips.forEach(clip => clip.pause());
+  });
 </script>

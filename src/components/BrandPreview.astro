@@ -1,0 +1,134 @@
+---
+import sneakers from '@/assets/demo/sneakers.jpg';
+const steps = ['Discover', 'Draft', 'Review'];
+---
+<a class="sample" href="#product">
+  <span class="address">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor">
+      <circle cx="10" cy="10" r="8" /><ellipse cx="10" cy="10" rx="3.5" ry="8" /><path d="M2 10h16"/>
+    </svg>
+    altotrails.example
+  </span>
+  <span class="play"><span aria-hidden="true">▶</span> Play demo</span>
+</a>
+<dialog aria-labelledby="sample-name">
+  <form method="dialog">
+    <h2 id="sample-name">Altotrails <span>Sample brand</span></h2>
+    <button aria-label="Close demo" autofocus>×</button>
+  </form>
+  <div class="stage">
+    <section>
+      <small>Brand discovery</small>
+      <p>Getting to know Altotrails</p>
+      <div class="sheet">
+        <div>Website <b>altotrails.example</b></div>
+        <div>Products <b>Running shoes</b></div>
+        <div>Voice <b>Direct, playful</b></div>
+        <div>Palette <b class="swatches" aria-label="Pine, clay and sand"></b></div>
+      </div>
+    </section>
+    <section hidden>
+      <small>Instagram draft</small>
+      <p>Meet your new trail shoes.</p>
+      <figure class="creative">
+        <img src={sneakers.src} width="240" height="240" alt="Pastel sneakers on a white plinth" loading="lazy" />
+        <figcaption>Take the long way home.</figcaption>
+      </figure>
+    </section>
+    <section hidden>
+      <small>Meta ad preview</small>
+      <p>Ready for your review</p>
+      <div class="sheet">
+        <div class="ad"><img src={sneakers.src} width="62" height="62" alt="" loading="lazy" /><b>Take the long way home.</b></div>
+        <div>Destination <b>Instagram Feed</b></div>
+        <div>Delivery <b>Paused</b></div>
+      </div>
+      <a href="#product">Try the product demos ↓</a>
+    </section>
+  </div>
+  <div class="controls" role="group" aria-label="Demo steps">
+    {steps.map((label,index) => <button aria-pressed={index === 0}>{label}</button>)}
+    <button class="toggle">Pause</button>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('dialog[aria-labelledby="sample-name"]')!;
+  const launch = document.querySelector<HTMLAnchorElement>('.sample')!;
+  const slides = dialog.querySelectorAll<HTMLElement>('.stage section');
+  const steps = dialog.querySelectorAll<HTMLButtonElement>('[aria-pressed]');
+  const toggle = dialog.querySelector<HTMLButtonElement>('.toggle')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let timer = 0;
+  let step = 0;
+  function show(index: number, run: boolean) {
+    clearTimeout(timer);
+    timer = 0;
+    step = index;
+    slides.forEach((slide, i) => {
+      slide.hidden = i !== index;
+      steps[i].setAttribute('aria-pressed', String(i === index));
+    });
+    const last = index === slides.length - 1;
+    if (run && !last) timer = window.setTimeout(() => show(index + 1, true), 3400);
+    toggle.textContent = last ? 'Replay' : timer ? 'Pause' : 'Next';
+  }
+  launch.setAttribute('aria-haspopup', 'dialog');
+  launch.onclick = event => {
+    event.preventDefault();
+    dialog.showModal();
+    show(0, !reduced.matches);
+  };
+  dialog.onclose = () => { clearTimeout(timer); timer = 0; };
+  dialog.querySelector('a')!.onclick = () => dialog.close();
+  steps.forEach((button, i) => button.onclick = () => show(i, false));
+  toggle.onclick = () => {
+    if (timer) show(step, false);
+    else if (step === slides.length - 1) show(0, !reduced.matches);
+    else show(step + 1, false);
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && dialog.open) show(step, false);
+  });
+  reduced.onchange = () => { if (dialog.open) show(step, false); };
+</script>
+
+<style>
+  .sample, .address, .play, form, .sheet > div, .controls { display: flex; align-items: center; }
+  .sample { margin: auto; justify-content: space-between; padding: .42rem; width: min(100%,27rem); border: 1px solid #fff3; border-radius: .95rem; background: #1c1c20; color: #e5e5eb; box-shadow: 0 0 0 4px #ffffff08; }
+  .address { gap: .6rem; margin-left: .8rem; font-size: 1.03rem; }
+  .address svg { color: #adadb8; }
+  .play { background: #6652ff; color: white; gap: .6rem; padding: .8rem 1.2rem; border-radius: .6rem; font-weight: 700; transition: background .14s; }
+  .play span { font-size: .75em; }
+  .sample:hover .play { background: #533de6; }
+  dialog { margin: auto; width: min(94vw,30rem); background: #f1f1f4; color: #151519; border: 1px solid #fff3; padding: .4rem; border-radius: 1.35rem; text-align: left; }
+  dialog::backdrop { background: #050509b8; }
+  form { padding: .25rem .65rem; justify-content: space-between; }
+  h2 { font-size: 1rem; font-weight: 700; }
+  h2 span { margin-left: .6rem; font-weight: 500; font-size: .84rem; color: #585864; }
+  button { min-height: 2.75rem; cursor: pointer; border-radius: .6rem; }
+  form button { font-size: 1.7rem; width: 2.75rem; }
+  .stage { min-height: 21rem; background: white; border-radius: 1rem; padding: 1.6rem 1.25rem; }
+  small { font: .75rem var(--font-geist-mono); text-transform: uppercase; letter-spacing: .05em; color: #555560; }
+  p { font: 500 1.8rem/1.1 var(--font-display); margin: .65rem 0 1.4rem; }
+  .sheet > div { gap: .5rem; padding: .85rem 0; justify-content: space-between; border-top: 1px solid #e4e4e9; font-size: .93rem; }
+  .sheet .ad { justify-content: start; gap: 1rem; }
+  .swatches { width: 1.25rem; height: 1.25rem; border-radius: 50%; background: #e7d9b9; box-shadow: -1.55rem 0 #a44d2a,-3.1rem 0 #174940; }
+  .creative { position: relative; border-radius: .6rem; overflow: hidden; margin: auto; max-width: 13rem; }
+  .creative img { width: 100%; }
+  figcaption { position: absolute; bottom: .6rem; left: .6rem; padding: .2rem .45rem; border-radius: .25rem; background: #174940; font-size: .9rem; color: white; }
+  section a { display: inline-block; margin-top: .6rem; color: #4836cf; }
+  .controls { gap: .16rem; padding-top: .4rem; }
+  .controls button { font-size: .875rem; flex: 1; }
+  button:hover, button[aria-pressed=true] { background: white; }
+  button.toggle { background: #18181c; color: white; }
+  @media (max-width: 460px) {
+    .address { margin-left: .35rem; font-size: .86rem; }
+    .play { font-size: .87rem; padding: .78rem; }
+  }
+  @media (max-width: 375px) { .address svg, .play span { display: none; } }
+  @media (prefers-reduced-motion: no-preference) {
+    section:not([hidden]) { animation: reveal .34s ease-out; }
+    @keyframes reveal { from { opacity: .3; transform: translateY(6px); } }
+  }
+</style>

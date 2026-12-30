@@ -4,12 +4,10 @@ import { Image } from 'astro:assets';
 interface Props {
   /** Small label above the marquee. Pass `false` to hide. */
   label?: string | false;
-  /** Seconds for one full loop of the marquee. Lower = faster. */
-  duration?: number;
   class?: string;
 }
 
-const { label = 'Shipping creative for', duration = 60, class: className = '' } = Astro.props;
+const { label = 'Shipping creative for', class: className = '' } = Astro.props;
 
 const files = import.meta.glob<ImageMetadata>('../assets/cliente_logos/*.{png,jpg,jpeg,svg,webp}', {
   eager: true,
@@ -55,85 +53,16 @@ const marks = logos.flatMap((logo) => {
   return [{ ...logo, src, h, w: Math.round(h * aspect) }];
 });
 
-// Three copies so the track can scroll a third of its width and loop seamlessly.
-// Only the first copy is exposed to assistive tech.
-const copies = [0, 1, 2];
 ---
-
-<div class:list={['logo-cloud flex flex-col items-center gap-6', className]}>
+<div class:list={['flex flex-col items-center gap-6', className]}>
   {label && <p class="text-sm font-medium text-white/60">{label}</p>}
-
-  <div
-    class="logo-cloud-viewport w-full overflow-hidden"
-    style="mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);"
-  >
-    <ul class="logo-cloud-track" style={`animation-duration: ${duration}s`}>
-      {copies.map((copy) =>
-        marks.map((logo) => (
-          <li
-            aria-hidden={copy > 0 ? 'true' : undefined}
-            class="flex h-[55.2px] shrink-0 items-center px-6 md:h-[64.4px] md:px-9"
-          >
-            <Image
-              src={logo.src}
-              alt={copy > 0 ? '' : logo.name}
-              width={logo.w}
-              height={logo.h}
-              densities={[1, 2]}
-              format="webp"
-              quality={80}
-              class="logo-mark w-auto"
-              style={`--h: ${logo.h}px; filter: ${TONE[logo.tone]}`}
-              loading="lazy"
-              decoding="async"
-            />
-          </li>
-        )),
-      )}
-    </ul>
-  </div>
+  <ul aria-label="Brands using Continuum" class="flex w-full items-center gap-12 overflow-x-auto px-6 py-3">
+    {marks.map((logo) => (
+      <li class="shrink-0">
+        <Image src={logo.src} alt={logo.name} width={logo.w} height={logo.h} densities={[1, 2]}
+          format="webp" quality={80} class="w-auto opacity-70" style={`height: ${logo.h}px; filter: ${TONE[logo.tone]}`}
+          loading="lazy" decoding="async" />
+      </li>
+    ))}
+  </ul>
 </div>
-
-<style>
-  .logo-cloud-track {
-    display: flex;
-    align-items: center;
-    width: max-content;
-    animation-name: logo-cloud-scroll;
-    animation-timing-function: linear;
-    animation-iteration-count: infinite;
-  }
-
-  .logo-cloud-viewport:hover .logo-cloud-track,
-  .logo-cloud-viewport:focus-within .logo-cloud-track {
-    animation-play-state: paused;
-  }
-
-  .logo-mark {
-    height: calc(var(--h) * 0.8);
-    opacity: 0.65;
-    transition: opacity 0.3s ease-out;
-  }
-  @media (min-width: 768px) {
-    .logo-mark { height: var(--h); }
-  }
-  @media (hover: hover) {
-    .logo-mark:hover { opacity: 1; }
-  }
-
-  /* Spacing lives in each item's padding, so one copy is exactly a third of the track. */
-  @keyframes logo-cloud-scroll {
-    to { transform: translateX(calc(-100% / 3)); }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .logo-cloud-track {
-      animation: none;
-      flex-wrap: wrap;
-      justify-content: center;
-      width: auto;
-      row-gap: 1rem;
-    }
-    .logo-cloud-track li[aria-hidden='true'] { display: none; }
-  }
-</style>

@@ -1,14 +1,14 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { Bookmark, Check, Heart, Lightbulb, MessageCircle, MessageSquare, Repeat2 } from "lucide-react";
 import { Search, SearchCheck, Send, Share2, Sparkles, ThumbsUp } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Conversation, ConversationContent } from "@/components/ai-elements/conversation";
 import { Message } from "@/components/ai-elements/message";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { Suggestion } from "@/components/ai-elements/suggestion";
-import { Creative, EASE, ProductWindow, RunItCta, Tween, Typed, useAutoplay, wait, type Format, type Photo } from "./shared";
+import { Creative, DemoPlayback, EASE, ProductWindow, RunItCta, Tween, Typed, useAutoplay, wait, type Format, type Photo } from "./shared";
 import { cn } from "@/lib/utils";
 
 type Platform = "instagram" | "facebook" | "linkedin" | "tiktok" | "youtube";
@@ -225,7 +225,6 @@ function PostFrame({ platform, draft, photo }: { platform: Platform; draft: Draf
 
 // ── Demo ────────────────────────────────────────────────────────────────────
 export function OrganicDemo({ photos }: { photos: Photo[] }) {
-  const reduce = useReducedMotion();
   const [tab, setTab] = useState<"planner" | "agent">("planner");
   const [phase, setPhase] = useState<Phase>("idle");
   const [progress, setProgress] = useState(0);
@@ -236,9 +235,8 @@ export function OrganicDemo({ photos }: { photos: Photo[] }) {
   const [thinking, setThinking] = useState<string | null>(null);
   const windowRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
-  // `flow` cancels the app's own timed work (proposing, writing); `run` cancels a scripted replay.
+  // `flow` cancels the app's own timed work (proposing, writing).
   const flow = useRef(0);
-  const run = useRef(0);
 
   const shown = phase === "writing" || phase === "drafted" ? DRAFTS : [];
   const statusOf = (d: Draft): Status => (phase === "writing" ? "streaming" : scheduled.includes(d.id) ? "scheduled" : "draft");
@@ -252,14 +250,14 @@ export function OrganicDemo({ photos }: { photos: Photo[] }) {
       ? `${shown.length} drafts need a schedule before this week is ready.`
       : `Plan check: ${shown.length} posts across ${COVERED_DAYS} days; review timing before publishing.`;
 
-  const propose = async () => {
+  const propose = async (alive?: () => boolean, signal?: AbortSignal) => {
     const id = ++flow.current;
     setPhase("proposing");
-    await wait(1200);
-    if (flow.current === id) setPhase("proposed");
+    await wait(1200, signal);
+    if (flow.current === id && (!alive || alive())) setPhase("proposed");
   };
 
-  const generate = async () => {
+  const generate = async (alive?: () => boolean, signal?: AbortSignal) => {
     const id = ++flow.current;
     setPhase("writing");
     // On a phone the grid shows two days; bring Thursday's five-platform post into view.
@@ -269,11 +267,11 @@ export function OrganicDemo({ photos }: { photos: Photo[] }) {
       grid.scrollTo({ left: thu.offsetLeft - 96 });
     }
     for (let p = 0; p <= 100; p += 4) {
-      if (flow.current !== id) return;
+      if (flow.current !== id || (alive && !alive())) return;
       setProgress(p);
-      await wait(110);
+      await wait(110, signal);
     }
-    if (flow.current === id) setPhase("drafted");
+    if (flow.current === id && (!alive || alive())) setPhase("drafted");
   };
 
   const select = (id: string, platform: Platform) => {
@@ -281,43 +279,46 @@ export function OrganicDemo({ photos }: { photos: Photo[] }) {
     setFrame(platform);
   };
 
-  // The script: propose, approve the plan, watch it write, then check one post on three networks.
-  // It stops on the preview and leaves Approve for the visitor.
-  const play = async (alive: () => boolean) => {
+  const reset = () => {
     flow.current++;
     setTab("planner");
     setPhase("idle");
+    setProgress(0);
     setSelected(null);
+    setFrame("instagram");
     setScheduled([]);
-    await wait(600);
+  };
+
+  const settle = () => {
+    flow.current++;
+    setTab("planner");
+    setPhase("drafted");
+    setProgress(100);
+    setSelected("thu");
+    setFrame("instagram");
+    setScheduled([]);
+  };
+
+  // The script: propose, approve the plan, watch it write, then check one post on three networks.
+  // It stops on the preview and leaves Approve for the visitor.
+  const play = async (alive: () => boolean, signal: AbortSignal) => {
+    await wait(600, signal);
     if (!alive()) return;
-    await propose();
-    await wait(1800);
+    await propose(alive, signal);
+    await wait(1800, signal);
     if (!alive()) return;
-    await generate();
-    await wait(1000);
+    await generate(alive, signal);
+    await wait(1000, signal);
     if (!alive()) return;
     select("thu", "instagram");
     for (const p of ["tiktok", "linkedin", "instagram"] as const) {
-      await wait(1900);
+      await wait(1900, signal);
       if (!alive()) return;
       setFrame(p);
     }
   };
-  useAutoplay(windowRef, play);
-  // Without motion nothing autoplays, so open on the finished week instead of an empty one. After
-  // hydration, not in the initial state: the server can't know the visitor's motion setting.
-  useEffect(() => {
-    if (!reduce) return;
-    setPhase((p) => (p === "idle" ? "drafted" : p));
-    setSelected((s) => s ?? "thu");
-  }, [reduce]);
-  // Without motion a replay stops at the plan card, so the visitor runs each step by click.
-  const replay = () => {
-    if (reduce) return void propose();
-    const id = ++run.current;
-    void play(() => run.current === id);
-  };
+  const autoplay = useAutoplay(windowRef, play, reset, settle);
+  const replay = () => autoplay.reduced ? void propose() : autoplay.replay();
 
   const ask = async (q: string) => {
     if (q === PROMPTS[0] || q === PROMPTS[3]) return replay();
@@ -359,13 +360,10 @@ export function OrganicDemo({ photos }: { photos: Photo[] }) {
   ));
 
   return (
-    <ProductWindow ref={windowRef} path={["Continuum", "Organic+"]} actions={tabs}>
-      {/* Any visitor press stops a replay the same way useAutoplay stops the first run. */}
+    <ProductWindow ref={windowRef} path={["Continuum", "Organic+"]} actions={tabs} playback={<DemoPlayback {...autoplay} />}>
       <div
         role="tabpanel"
         aria-label={tab}
-        onPointerDownCapture={() => run.current++}
-        onKeyDownCapture={() => run.current++}
         className="flex h-[690px] flex-col bg-background lg:h-[620px]"
       >
         {tab === "agent" ? (
@@ -387,7 +385,7 @@ export function OrganicDemo({ photos }: { photos: Photo[] }) {
                           <Check className="size-3 text-success" aria-hidden="true" /> Trend signals
                         </span>
                       )}
-                      <p>{m.role === "assistant" ? <Typed text={m.text} /> : m.text}</p>
+                      <p>{m.role === "assistant" ? <Typed text={m.text} paused={!autoplay.active} /> : m.text}</p>
                       {m.card === "trends" && (
                         // TrendChartCard.tsx, shown expanded.
                         <div className="mt-2 overflow-hidden rounded-lg border border-border/60 bg-background/60">
@@ -585,7 +583,7 @@ export function OrganicDemo({ photos }: { photos: Photo[] }) {
                       </div>
                       <div className="mt-4 flex justify-end gap-2">
                         <Button type="button" size="sm" variant="ghost" onClick={() => setPhase("idle")}>Dismiss</Button>
-                        <Button type="button" size="sm" variant="cta" onClick={generate}>Approve &amp; generate</Button>
+                        <Button type="button" size="sm" variant="cta" onClick={() => void generate()}>Approve &amp; generate</Button>
                       </div>
                     </motion.section>
                   )}

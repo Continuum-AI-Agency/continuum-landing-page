@@ -8,7 +8,7 @@ import { Conversation, ConversationContent } from "@/components/ai-elements/conv
 import { Message } from "@/components/ai-elements/message";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { Suggestion } from "@/components/ai-elements/suggestion";
-import { Creative, Pilot, ProductWindow, RunItCta, Tween, Typed, useAutoplay, wait, type Photo } from "./shared";
+import { Creative, DemoPlayback, Pilot, ProductWindow, RunItCta, Tween, Typed, useAutoplay, wait, type Photo } from "./shared";
 import { cn } from "@/lib/utils";
 
 // ── Sample data (Aurel Audio on Meta) ───────────────────────────────────────
@@ -59,6 +59,18 @@ const A2 =
 
 type Step = "idle" | "why" | "read" | "what" | "awaiting" | "applying" | "approved" | "declined";
 type Item = { id: number; role: "user" | "jaina" | "think"; text: string; card?: "read" | "approval"; done?: boolean; tools?: number };
+const initialItems = (): Item[] => [
+  { id: 0, role: "jaina", text: "I'm reading Aurel Audio's Meta account. Ask what changed, or what to change.", done: true },
+];
+const settledItems = (): Item[] => [
+  ...initialItems(),
+  { id: 1, role: "user", text: Q1 },
+  { id: 2, role: "think", text: "Thought for 2s", done: true, tools: 3 },
+  { id: 3, role: "jaina", text: A1, card: "read", done: true },
+  { id: 4, role: "user", text: Q2 },
+  { id: 5, role: "think", text: "Thought for 1s", done: true, tools: 1 },
+  { id: 6, role: "jaina", text: A2, card: "approval", done: true },
+];
 
 /** The app's Pill: a rounded-full badge with a status dot. */
 const Pill = ({ variant, dot, children }: { variant: "success" | "secondary" | "muted"; dot: string; children: ReactNode }) => (
@@ -72,14 +84,14 @@ const Pill = ({ variant, dot, children }: { variant: "success" | "secondary" | "
 const FRAMES = ["⡡⠊⢔⠡", "⠊⡰⡡⡘", "⢔⢅⠈⢢", "⡁⢂⠆⡍", "⢔⠨⢑⢐", "⠨⡑⡠⠊"];
 
 /** ThinkingWindow's header row: spinner, "Thinking…", the tool being pulled, then the tally. */
-function Thinking({ item }: { item: Item }) {
+function Thinking({ item, active = true }: { item: Item; active?: boolean }) {
   const reduce = useReducedMotion();
   const [f, setF] = useState(0);
   useEffect(() => {
-    if (item.done || reduce) return;
+    if (item.done || reduce || !active) return;
     const id = setInterval(() => setF((i) => (i + 1) % FRAMES.length), 150);
     return () => clearInterval(id);
-  }, [item.done, reduce]);
+  }, [active, item.done, reduce]);
   return (
     <div className="flex items-center gap-2.5 px-1 text-sm text-muted-foreground">
       <span aria-hidden="true" className={cn("font-mono text-base leading-none text-foreground/60", item.done && "opacity-40")}>
@@ -306,11 +318,11 @@ function CpaChart({ approved }: { approved: boolean }) {
 
 export function PerformanceDemo({ photos = [] }: { photos?: Photo[] }) {
   const [step, setStep] = useState<Step>("idle");
-  const [items, setItems] = useState<Item[]>([
-    { id: 0, role: "jaina", text: "I'm reading Aurel Audio's Meta account. Ask what changed, or what to change.", done: true },
-  ]);
+  const [items, setItems] = useState<Item[]>(initialItems);
   const nextId = useRef(1);
   const typing = useRef<Record<number, () => void>>({});
+  const operation = useRef(0);
+  const deciding = useRef(false);
   // Suggestions and the approval buttons remove themselves on click; park focus on the log.
   const logRef = useRef<HTMLDivElement>(null);
   const keepFocus = () => logRef.current?.focus({ preventScroll: true });
@@ -322,61 +334,103 @@ export function PerformanceDemo({ photos = [] }: { photos?: Photo[] }) {
   };
   const patch = (id: number, m: Partial<Item>) => setItems((all) => all.map((it) => (it.id === id ? { ...it, ...m } : it)));
   // Resolves once Jaina's reply has finished typing.
-  const say = (text: string, card?: Item["card"]) =>
+  const say = (text: string, card?: Item["card"], signal?: AbortSignal) =>
     new Promise<void>((done) => {
-      typing.current[push({ role: "jaina", text, card })] = done;
+      const id = push({ role: "jaina", text, card });
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        signal?.removeEventListener("abort", finish);
+        delete typing.current[id];
+        done();
+      };
+      typing.current[id] = finish;
+      if (signal?.aborted) finish();
+      else signal?.addEventListener("abort", finish, { once: true });
     });
-  const think = async (stages: string[], secs: number) => {
+  const think = async (stages: string[], secs: number, signal?: AbortSignal) => {
     const id = push({ role: "think", text: stages[0] });
     for (const s of stages.slice(1)) {
-      await wait(600);
+      if (!(await wait(600, signal)) && signal?.aborted) return false;
       patch(id, { text: s });
     }
-    await wait(600);
+    if (!(await wait(600, signal)) && signal?.aborted) return false;
     patch(id, { text: `Thought for ${secs}s`, done: true, tools: stages.length });
+    return true;
   };
 
   // `auto` is the autoplay asking for the visitor: it never moves their focus.
-  const ask = async (q: string, auto = false) => {
+  const ask = async (q: string, auto = false, signal?: AbortSignal) => {
+    const id = ++operation.current;
     if (!auto) keepFocus();
     push({ role: "user", text: q });
     if (q === Q1) {
       setStep("why");
-      await think(["Pulling get key metrics", "Pulling get campaign daily trends", "Pulling get optimizer account read"], 2);
-      await say(A1, "read");
+      if (!(await think(["Pulling get key metrics", "Pulling get campaign daily trends", "Pulling get optimizer account read"], 2, signal)) || operation.current !== id) return;
+      await say(A1, "read", signal);
+      if (signal?.aborted || operation.current !== id) return;
       setStep("read");
     } else {
       setStep("what");
-      await think(["Pulling preview optimizer cycle"], 1);
-      await say(A2, "approval");
+      if (!(await think(["Pulling preview optimizer cycle"], 1, signal)) || operation.current !== id) return;
+      await say(A2, "approval", signal);
+      if (signal?.aborted || operation.current !== id) return;
       setStep("awaiting");
     }
   };
 
   const decide = async (ok: boolean) => {
+    if (deciding.current) return;
+    deciding.current = true;
+    const id = ++operation.current;
     keepFocus();
     if (!ok) {
       setStep("declined");
       await say("Nothing ran; the account is unchanged.");
+      deciding.current = false;
       return;
     }
     // As in the app: the approval only records the sign-off, then a second tool makes the Meta write.
     setStep("applying");
-    await think(["Running apply approved optimizer budgets"], 1);
+    if (!(await think(["Running apply approved optimizer budgets"], 1)) || operation.current !== id) {
+      deciding.current = false;
+      return;
+    }
     setStep("approved");
     await say("Applied. Lookalike is $290/day, Retargeting $350/day. Total spend unchanged. It's logged and you can revert it.");
+    deciding.current = false;
+  };
+
+  const reset = () => {
+    operation.current++;
+    deciding.current = false;
+    Object.values(typing.current).forEach((done) => done());
+    typing.current = {};
+    nextId.current = 1;
+    setStep("idle");
+    setItems(initialItems());
+  };
+  const settle = () => {
+    operation.current++;
+    deciding.current = false;
+    Object.values(typing.current).forEach((done) => done());
+    typing.current = {};
+    nextId.current = 7;
+    setStep("awaiting");
+    setItems(settledItems());
   };
 
   // In view, Jaina answers both questions and stops at the approval card: the sign-off stays with the visitor.
   const windowRef = useRef<HTMLDivElement>(null);
-  useAutoplay(windowRef, async (alive) => {
-    await wait(800);
+  const autoplay = useAutoplay(windowRef, async (alive, signal) => {
+    await wait(800, signal);
     if (!alive()) return;
-    await ask(Q1, true);
-    await wait(2400);
+    await ask(Q1, true, signal);
+    await wait(2400, signal);
     if (!alive()) return;
-    await ask(Q2, true);
-  });
+    await ask(Q2, true, signal);
+  }, reset, settle);
 
   const approved = step === "approved";
   const settled = items.at(-1)?.done;
@@ -384,7 +438,7 @@ export function PerformanceDemo({ photos = [] }: { photos?: Photo[] }) {
   const photo = photos.find((p) => p.key === "headphones") ?? photos[0];
 
   return (
-    <ProductWindow ref={windowRef} path={["Continuum", "Performance+", "Jaina"]}>
+    <ProductWindow ref={windowRef} path={["Continuum", "Performance+", "Jaina"]} playback={<DemoPlayback {...autoplay} />}>
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.25fr)] lg:divide-x lg:divide-border">
         {/* Jaina */}
         <div className="flex h-[400px] flex-col lg:h-[560px]">
@@ -396,13 +450,14 @@ export function PerformanceDemo({ photos = [] }: { photos?: Photo[] }) {
             <ConversationContent ref={logRef} tabIndex={-1} className="gap-3 p-3 outline-none md:px-3 lg:px-3" aria-live="polite">
               {items.map((m) =>
                 m.role === "think" ? (
-                  <Thinking key={m.id} item={m} />
+                  <Thinking key={m.id} item={m} active={autoplay.active} />
                 ) : (
                   <div key={m.id} className="flex flex-col gap-3">
                     <Message role={m.role === "user" ? "user" : "assistant"}>
                       {m.role === "jaina" && !m.done ? (
                         <Typed
                           text={m.text}
+                          paused={!autoplay.active}
                           onDone={() => {
                             patch(m.id, { done: true });
                             typing.current[m.id]?.();
