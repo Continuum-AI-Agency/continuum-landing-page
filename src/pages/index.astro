@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
 import MasonryGrid from '../components/MasonryGrid.astro';
 import Product from '../components/Product.astro';
+import ProductCards from '../components/ProductCards.astro';
 import FounderStrip from '../components/FounderStrip.astro';
 import Proof from '../components/Proof.astro';
 import Pricing from '../components/Pricing.astro';
@@ -13,6 +14,7 @@ import LogoCloud from '../components/LogoCloud.astro';
 
 <Layout appearance="light">
   <Hero />
+  <ProductCards />
   <div id="logos" class="mx-auto max-w-7xl pt-10 invert">
     <LogoCloud label={false} />
   </div>

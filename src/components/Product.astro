@@ -21,7 +21,7 @@ const photos = [
 ];
 ---
 
-<section id="product" class="py-16 md:py-24">
+<section id="playthroughs" class="py-16 md:py-24">
   <div class="mx-auto max-w-7xl px-4 md:px-6">
     <h2 class="max-w-3xl text-balance font-display text-h2 font-medium text-foreground">See what happens after a post takes off.</h2>
     <nav class="chapters" aria-label="Product demos">
@@ -98,7 +98,7 @@ const photos = [
 </section>
 
 <script>
-  const articles = [...document.querySelectorAll<HTMLElement>('#product article')];
+  const articles = [...document.querySelectorAll<HTMLElement>('#playthroughs article')];
   const choices = document.querySelectorAll<HTMLAnchorElement>('.chapters a');
   function selectChapter() {
     const current = articles.find(article => '#' + article.id === location.hash);
