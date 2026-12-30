@@ -4,8 +4,17 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const page = readFileSync(join(process.argv[2] ?? "dist", "index.html"), "utf8");
+assert.match(page, /<h1[^>]*aria-label="Continuum"/);
+assert.match(page, /<img[^>]*src="\/assets\/hero\/black-hole.webp"/);
+for (const size of ["phone", "tablet", "wide"]) {
+  assert.ok(page.includes(`/assets/hero/horizon-${size}.avif`), `Missing ${size} horizon`);
+}
+const cards = page.slice(page.indexOf('id="product"'), page.indexOf('id="playthroughs"'));
+assert.equal(cards.match(/<canvas\b/g)?.length, 6, "Expected two dot layers per card");
 for (const chapter of ["organic", "performance", "automation"]) {
-  assert.ok(page.includes(`href="#${chapter}"`), `Missing chapter link for ${chapter}`);
+  assert.equal(page.split(`href="#${chapter}"`).length, 3, `Missing card or tab for ${chapter}`);
+  const article = page.match(new RegExp(`<article[^>]+id="${chapter}"[^>]*>`));
+  assert.ok(article?.[0].includes('tabindex="-1"'), `Cannot focus ${chapter}`);
   assert.equal(page.split(`id="${chapter}"`).length, 2, `Expected one ${chapter} chapter`);
 }
 for (const route of ["", "organic/calendar", "performance/optimizer", "forge/overview"]) {

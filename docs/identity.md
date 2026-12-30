@@ -1,10 +1,10 @@
 # Continuum across the landing page and guides
 
-The login’s bright arc belongs at the point where a visitor starts something. On the homepage it frames a sample brand. In the guides it sits behind the link to set up a real one. The signed-in app keeps the whole left side for the same image.
+The login’s bright arc belongs at the point where a visitor starts something. On the homepage it frames the Continuum wordmark and the sample launcher. In the guides it sits behind the link to set up a real one. The signed-in app keeps the whole left side for the same image.
 
 ## What the visitor sees
 
-The black panel on a white page keeps the printed horizon intact. The dot pattern stays clear of the headline and controls. The single bright action is violet. On phones the arc drops below the sample. The source is the login artwork at Continuum-Frontend revision `47e504c00`. The three first-paint AVIFs are used directly. The mark is already identical in the landing repository.
+The full-width dark opening keeps the original black-hole O. The dot pattern stays below the headline and two actions. A cream button opens the booking section. Play demo launches a local sample. The source is the login artwork at Continuum-Frontend revision `47e504c00`. The three first-paint AVIFs are used directly. The mark is already identical in the landing repository.
 
 The sample button plays Altotrails from discovery to a draft and then a paused Meta ad. It never sends a website or asks for credentials. The detailed examples use Aurel Audio. Each chapter has its own URL and a matching guide. The budget example moves $90 a day between two ad sets. The total stays at $1,060 a day. Only the results section describes a customer experiment, and it links to the published write-up.
 
@@ -14,10 +14,12 @@ The docs keep the article column quiet. The setup link uses the same horizon as 
 
 | Reference | Design decision |
 | --- | --- |
-| [Kitesurf](https://kitesurf.dev/) | Put a usable example in the first screen. Show the domain inside the play control so visitors can see what will run. |
+| [Kitesurf](https://kitesurf.dev/) | Put a usable example in the first screen. Show the domain in the discovery step so visitors can see what the sample uses. |
 | [LightSprint](https://lightsprint.ai/) | Keep steps selectable while the example plays. Stop at the decision so people can read the result and take over. |
 | [Linear](https://linear.app/) | Keep the same project across related features. Aurel Audio connects planning, ad spend and template production. |
 | [Continuum Interfaces](https://github.com/Continuum-AI-Agency/continuum-interfaces) | Keep amounts next to their source rows. Show the destination of a proposed move before approval. Use restrained state transitions and settle. |
+
+The approved B and D studies join the login horizon to three black product cards. The wave, ring and ribbons take their interaction cue from [Marked’s hover study](https://x.com/trymarked/status/2137988819974488558). Each reveals its color layer on focus. Pointer movement shifts the mask unless reduced motion is on. The product cards and chapter links share destinations.
 
 ## Two optional Hairline studies
 
