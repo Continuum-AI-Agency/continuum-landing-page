@@ -30,7 +30,7 @@ const photos = [
       <a href="#automation">Creative+</a>
     </nav>
 
-    <article id="organic" aria-labelledby="organic-title">
+    <article tabindex="-1" id="organic" aria-labelledby="organic-title">
       <div class="outcome">
         <div>
           <h3 id="organic-title">Plan a week of posts</h3>
@@ -47,7 +47,7 @@ const photos = [
       <p class="handoff">Instagram posts that beat your median run as paused Meta ads, likes and comments included.</p>
     </article>
 
-    <article id="performance" aria-labelledby="performance-title">
+    <article tabindex="-1" id="performance" aria-labelledby="performance-title">
       <div class="outcome">
         <div>
           <h3 id="performance-title">Review a budget move</h3>
@@ -61,7 +61,7 @@ const photos = [
       <p class="handoff">When creative tires, Jaina can queue a Forge render. It reaches Meta paused, after your sign-off. <span class="pilot">Pilot</span></p>
     </article>
 
-    <article id="automation" aria-labelledby="automation-title">
+    <article tabindex="-1" id="automation" aria-labelledby="automation-title">
       <div class="outcome">
         <div>
           <h3 id="automation-title">Turn a design into a campaign</h3>
@@ -99,7 +99,7 @@ const photos = [
 
 <script>
   const articles = [...document.querySelectorAll<HTMLElement>('#playthroughs article')];
-  const choices = document.querySelectorAll<HTMLAnchorElement>('.chapters a');
+  const choices = document.querySelectorAll<HTMLAnchorElement>('.choices a, .chapters a');
   function selectChapter() {
     const current = articles.find(article => '#' + article.id === location.hash);
     if (!current && articles.some(article => article.hidden)) return;
@@ -109,7 +109,10 @@ const photos = [
       if (link.hash === '#' + selected.id) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     });
-    if (current) current.scrollIntoView({ block: 'start' });
+    if (current) {
+      current.focus({ preventScroll: true });
+      current.scrollIntoView({ block: 'start' });
+    }
   }
   selectChapter();
   window.addEventListener('hashchange', selectChapter);
@@ -120,6 +123,8 @@ const photos = [
   .chapters a { padding: .85rem 0; border-bottom: 2px solid transparent; color: var(--color-muted-foreground); font-size: clamp(.9rem,2vw,1.125rem); }
   .chapters a[aria-current], .chapters a:hover { color: var(--color-foreground); border-color: #6652ff; }
   article { scroll-margin-top: 5rem; }
+  article:focus-visible { outline: none; }
+  article:focus-visible h3 { outline: 2px solid #6652ff; outline-offset: .25rem; width: fit-content; }
   .outcome { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding-block: 2rem; }
   .outcome h3 { font: 500 clamp(1.7rem,3vw,2.4rem)/1.15 var(--font-display); }
   .outcome p { max-width: 60ch; color: var(--color-muted-foreground); margin-top: .55rem; line-height: 1.5; }
