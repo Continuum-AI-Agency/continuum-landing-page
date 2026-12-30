@@ -3,13 +3,10 @@ import sneakers from '@/assets/demo/sneakers.jpg';
 const steps = ['Discover', 'Draft', 'Review'];
 ---
 <a class="sample" href="#product">
-  <span class="address">
-    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor">
-      <circle cx="10" cy="10" r="8" /><ellipse cx="10" cy="10" rx="3.5" ry="8" /><path d="M2 10h16"/>
-    </svg>
-    altotrails.example
-  </span>
-  <span class="play"><span aria-hidden="true">▶</span> Play demo</span>
+  <svg aria-hidden="true" width="13" height="15" viewBox="0 0 13 15" fill="currentColor">
+    <path d="M1 1L12 7.5 1 14Z" />
+  </svg>
+  Play demo
 </a>
 <dialog aria-labelledby="sample-name">
   <form method="dialog">
@@ -94,13 +91,9 @@ const steps = ['Discover', 'Draft', 'Review'];
 </script>
 
 <style>
-  .sample, .address, .play, form, .sheet > div, .controls { display: flex; align-items: center; }
-  .sample { margin: auto; justify-content: space-between; padding: .42rem; width: min(100%,27rem); border: 1px solid #fff3; border-radius: .95rem; background: #1c1c20; color: #e5e5eb; box-shadow: 0 0 0 4px #ffffff08; }
-  .address { gap: .6rem; margin-left: .8rem; font-size: 1.03rem; }
-  .address svg { color: #adadb8; }
-  .play { background: #6652ff; color: white; gap: .6rem; padding: .8rem 1.2rem; border-radius: .6rem; font-weight: 700; transition: background .14s; }
-  .play span { font-size: .75em; }
-  .sample:hover .play { background: #533de6; }
+  .sample, form, .sheet > div, .controls { display: flex; align-items: center; }
+  .sample { min-height: 3rem; gap: .6rem; }
+  .sample:hover { text-decoration: underline; text-underline-offset: .3rem; }
   dialog { margin: auto; width: min(94vw,30rem); background: #f1f1f4; color: #151519; border: 1px solid #fff3; padding: .4rem; border-radius: 1.35rem; text-align: left; }
   dialog::backdrop { background: #050509b8; }
   form { padding: .25rem .65rem; justify-content: space-between; }
@@ -122,11 +115,6 @@ const steps = ['Discover', 'Draft', 'Review'];
   .controls button { font-size: .875rem; flex: 1; }
   button:hover, button[aria-pressed=true] { background: white; }
   button.toggle { background: #18181c; color: white; }
-  @media (max-width: 460px) {
-    .address { margin-left: .35rem; font-size: .86rem; }
-    .play { font-size: .87rem; padding: .78rem; }
-  }
-  @media (max-width: 375px) { .address svg, .play span { display: none; } }
   @media (prefers-reduced-motion: no-preference) {
     section:not([hidden]) { animation: reveal .34s ease-out; }
     @keyframes reveal { from { opacity: .3; transform: translateY(6px); } }

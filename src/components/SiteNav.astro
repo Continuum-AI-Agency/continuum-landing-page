@@ -25,19 +25,31 @@ const links = [
 
 <style>
   .masthead { position: relative; z-index: 40; background: #0c0c10; color: white; }
-  .masthead[data-home] { background: #fff; color: #111115; }
+  .masthead[data-home] {
+    background: #111116e8;
+    border: 1px solid #ffffff24;
+    border-radius: 3rem;
+    color: #fcfbf8;
+    margin: auto;
+    width: min(95%,72rem);
+  }
+  [data-home] nav { min-height: 3.875rem; padding: 0 .625rem 0 1.3rem; }
+  [data-home] ul { gap: clamp(.875rem,2.1vw,2.125rem); }
   nav, ul, .brand { display: flex; align-items: center; }
   nav { max-width: 80rem; padding: 0 1.5rem; margin: auto; gap: 1rem; min-height: 5rem; justify-content: space-between; font-size: .9375rem; }
   .brand { gap: .65rem; font: 700 .9rem var(--font-futura); letter-spacing: .17em; }
-  [data-home] .brand img { filter: invert(1); }
   ul { gap: clamp(1rem,2.5vw,2.5rem); }
   li a { display: block; padding-block: .7rem; }
   li a:hover { text-decoration: underline; text-underline-offset: .35rem; }
   .book { padding: .68rem 1.2rem; border-radius: .6rem; background: #f8f8fa; color: #111115; font-weight: 700; }
-  [data-home] .book { background: #151519; color: white; }
+  [data-home] .book { border-radius: 2rem; background: #f5f1e9; }
   .masthead .book:hover { background: #5542ed; color: white; }
   button { display: none; cursor: pointer; }
   @media (max-width: 940px) {
+    [data-home] nav { min-height: 3.375rem; gap: .6rem; padding: 0 .9rem; }
+    [data-home] ul { text-align: left; border-radius: 1rem; }
+    [data-home] .brand { font-size: .6875rem; }
+    [data-home] .book { font-size: .8125rem; }
     nav { min-height: 4.25rem; padding-inline: 1rem; font-size: .875rem; flex-wrap: wrap; gap: .7rem; }
     .brand { font-size: .75rem; gap: .4rem; letter-spacing: .12em; }
     .brand img { width: 28px; }
