@@ -1,0 +1,5 @@
+# The legal pages live in the app. Cloudflare Pages and Netlify both read this file.
+/privacy  https://app.trycontinuum.ai/privacy  301
+/privacy/ https://app.trycontinuum.ai/privacy  301
+/terms    https://app.trycontinuum.ai/terms    301
+/terms/   https://app.trycontinuum.ai/terms    301
