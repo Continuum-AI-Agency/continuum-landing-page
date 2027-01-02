@@ -1,37 +1,27 @@
-# Continuum across the landing page and guides
+# Horizon on the Continuum demo branch
 
-The login’s bright arc belongs at the point where a visitor starts something. On the homepage it frames the Continuum wordmark and the sample launcher. In the guides it sits behind the link to set up a real one. The signed-in app keeps the whole left side for the same image.
+The homepage starts with the wide Continuum wordmark and the login horizon. The first scroll shows the brands and work before explaining the products. The closing horizon repeats the same wordmark. Both use the original black-hole image, Futura Maxi lettering and responsive AVIFs from the login at Continuum-Frontend revision `47e504c00`.
 
-## What the visitor sees
+## Where to make changes
 
-The full-width dark opening keeps the original black-hole O. The dot pattern stays below the headline and two actions. A cream button opens the booking section. Play demo launches a local sample. The source is the login artwork at Continuum-Frontend revision `47e504c00`. The three first-paint AVIFs are used directly. The mark is already identical in the landing repository.
+- `Hero.astro` and `Wordmark.astro` own the opening. Play demo launches the local Altotrails example in `BrandPreview.astro`. It runs from discovery through an Instagram draft to a paused Meta ad. The sample never submits data.
+- `LogoCloud.astro` and `MasonryGrid.astro` put actual campaigns ahead of the first product. Posters load before playback. A visitor chooses which video to play.
+- `Product.astro` renders three independently addressable sections. Their links work on initial load and with browser history. All three stay on the page. `Halftone.astro` draws the wave, ring and crossing ribbons when they approach the viewport. The pointer moves the color mask. Reduced motion keeps it still.
+- `Proof.astro` links the results to the published pilot. `Pricing.tsx` keeps monthly and yearly totals alongside the same three product colors. The hero, plans and navigation lead to the booking link in `CTA.astro`.
+- `SiteNav.astro`, `SecondaryIntro.astro` and `Footer.astro` carry the identity through About, Technology, Social+, Press, Podcasts, the blog and the error page. The footer retains direct links to each chapter and the legal pages.
 
-The sample button plays Altotrails from discovery to a draft and then a paused Meta ad. It never sends a website or asks for credentials. The detailed examples use Aurel Audio. Each chapter has its own URL and a matching guide. The budget example moves $90 a day between two ad sets. The total stays at $1,060 a day. Only the results section describes a customer experiment, and it links to the published write-up.
+## Interactions to check
 
-The docs keep the article column quiet. The setup link uses the same horizon as the landing page. The product guide illustrations use a dot screen. The effect stays off diagrams, screenshots and tables so instructions, figures and controls stay legible.
+| Destination | Visitor action | Expected result |
+| --- | --- | --- |
+| `#organic` | Choose Mon, Wed, then Fri | The photo and caption change together. [Calendar guide](https://docs.trycontinuum.ai/organic/calendar) |
+| `#performance` | Switch between Current and Move $90 | Lookalike changes from $380 to $290, retargeting from $260 to $350. Broad stays at $420. The daily total remains $1,060. [Optimizer guide](https://docs.trycontinuum.ai/performance/optimizer) |
+| `#automation` | Choose square, vertical, then landscape | The design adapts to the selected format. Creative+ remains labelled as a managed pilot. [Forge guide](https://docs.trycontinuum.ai/forge/overview) |
 
-## What the references changed
+These controls only change local illustrations. There is no account connection or spend. The old React walkthrough sources remain available for reference during design review. The homepage no longer imports them or includes their app theme. The [earlier Hillclimb report](hillclimb/horizon.md) measured the previous cards and tabs.
 
-| Reference | Design decision |
-| --- | --- |
-| [Kitesurf](https://kitesurf.dev/) | Put a usable example in the first screen. Show the domain in the discovery step so visitors can see what the sample uses. |
-| [LightSprint](https://lightsprint.ai/) | Keep steps selectable while the example plays. Stop at the decision so people can read the result and take over. |
-| [Linear](https://linear.app/) | Keep the same project across related features. Aurel Audio connects planning, ad spend and template production. |
-| [Continuum Interfaces](https://github.com/Continuum-AI-Agency/continuum-interfaces) | Keep amounts next to their source rows. Show the destination of a proposed move before approval. Use restrained state transitions and settle. |
+## Design sources and checks
 
-The approved B and D studies join the login horizon to three black product cards. The wave, ring and ribbons take their interaction cue from [Marked’s hover study](https://x.com/trymarked/status/2137988819974488558). Each reveals its color layer on focus. Pointer movement shifts the mask unless reduced motion is on. The product cards and chapter links share destinations.
+[Kitesurf](https://kitesurf.dev/) inspired the direct opening. [LightSprint](https://lightsprint.ai/) informed the short, controllable product examples. The dot treatment adapts the [Marked hover study](https://x.com/trymarked/status/2137988819974488558) to full sections. The campaign examples and the guide links give visitors a way to go deeper without launching a full application.
 
-## Two optional Hairline studies
-
-The ring mark reads as a tilted disk with a dark opening and a fine inner rim. Both studies keep those parts. The working pages use the original mark.
-
-**Focus ring.** Moving across the disk turns an aperture and isolates one layer at a time. The readout names the source, the editable copy or the finished ad. The tour starts at the outer edge and stops in the opening. This is the better fit for explaining template controls.
-
-**Format dial.** Turning the rim snaps a single preview through square, portrait and story crops. The readout is the active aspect ratio. The tour starts at 1:1, pauses at 4:5 and holds at 9:16. Use this where the crop itself is the lesson.
-
-## Acceptance
-
-- At 390 and 1440 CSS pixels, the brand, play action, docs route and chapter choices remain reachable without page-level horizontal scrolling.
-- No hero WebGPU initialization, continuous hero animation or automatic campaign video playback. Reduced motion leaves the sample under manual control.
-- The landing anchors `#organic`, `#performance` and `#automation` open their own chapters on entry and history navigation.
-- The guides keep both color modes and the same destinations in the human and assistant versions. Check the generated indexes, the link checker and the docs test suite.
+Run `bun scripts/landing.check.ts <output-directory>` on the rendered markup. In Chrome, inspect the dark opening, narrow navigation, gallery, all product controls, annual pricing, booking and closing wordmark. Check the shared pages at phone and desktop widths. Keep guide links on `docs.trycontinuum.ai`.

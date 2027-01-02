@@ -1,0 +1,27 @@
+<span class="wordmark hero-wordmark" aria-hidden="true">
+  {Array.from('CONTINUUM', letter => (
+    <span>
+      {letter === 'O' ? <img src="/assets/hero/black-hole.webp" alt="" width="412" height="412" /> : letter}
+    </span>
+  ))}
+</span>
+<style>
+  .wordmark {
+    display: grid;
+    font-size: min(8.6vw,11.5rem);
+    grid-template-columns: repeat(9,1fr);
+    align-items: center;
+    width: min(95.2vw,128rem);
+    margin: auto;
+  }
+  .wordmark span { position: relative; }
+  .wordmark img {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    width: 1.18em;
+    max-width: none;
+    mask-image: radial-gradient(closest-side,black 70%,transparent);
+  }
+</style>

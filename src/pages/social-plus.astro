@@ -1,10 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Sky from '../components/Sky.astro';
-import Engraving from '../components/Engraving.astro';
 import SiteNav from '../components/SiteNav.astro';
 import Footer from '../components/Footer.astro';
-import { ShimmerButton } from '../components/ui/shimmer-button';
+import SecondaryIntro from '../components/SecondaryIntro.astro';
 
 const MCP_URL = 'https://api.trycontinuum.ai/mcp/v2';
 const CLAUDE_CODE_CMD = 'claude mcp add --transport http social-plus https://api.trycontinuum.ai/mcp/v2';
@@ -45,60 +43,42 @@ const hosts = [
 <Layout
   title="Social+ for Claude — MCP Connector Guide · Continuum"
   description="Connect Social+ to Claude via MCP: install the connector in Claude Code or Claude Desktop, browse its tools, and run trend-to-post workflows."
-  appearance="light"
 >
-  <Sky />
   <SiteNav />
 
-  <!-- Night hero -->
-  <section class="relative overflow-hidden bg-[var(--night)] pb-20 pt-32 text-white md:pb-28 md:pt-40">
-    <div class="mx-auto max-w-7xl px-4 md:px-6">
-      <p class="font-display text-base font-semibold text-brand-violet">Continuum / Social+ for Claude</p>
-      <h1 class="mt-2 max-w-4xl text-balance font-display text-h2 font-bold">
-        Social+ for Claude: the <span class="shimmer">MCP connector</span> guide.
-      </h1>
-      <p class="mt-5 max-w-[46ch] text-lead text-white/70">
-        Install once. Then detect trends, generate brand-aligned creative, and
-        plan your week — all inside Claude. Powered by our
-        <a href="/technology/" class="font-semibold text-white underline underline-offset-4 hover:text-white/80"> design automation engine</a>.
-      </p>
+  <SecondaryIntro
+    eyebrow="Continuum / Social+ for Claude"
+    title="Social+ for Claude: the MCP connector guide."
+  >
+    <p slot="description" class="secondary-intro__description">
+      Install once. Then detect trends, generate brand-aligned creative, and
+      plan your week — all inside Claude. Powered by our
+      <a href="/technology/"> design automation engine</a>.
+    </p>
 
-      <div class="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">
-        <ShimmerButton
-          href="#connect"
-          shimmerColor="oklch(94% 0.08 195)"
-          borderRadius="12px"
-          background="linear-gradient(135deg, oklch(52% 0.13 205), oklch(42% 0.2 285))"
-          className="btn-fill h-14 px-9 text-lg font-semibold [--btn-fill:oklch(40%_0.19_272)] shadow-[0_0_48px_-8px_oklch(80%_0.14_195/0.55)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-        >
-          Connect in minutes
-        </ShimmerButton>
-        <div class="flex items-center gap-2 font-mono text-[13px]">
-          <code class="truncate rounded-lg border border-white/10 bg-white/[0.04] px-4 py-3 text-white/85">{MCP_URL}</code>
-          <button class="copy-btn rounded-lg border border-white/10 bg-white/[0.04] px-3 py-3 text-white/70 transition-colors hover:text-white" data-copy={MCP_URL} title="Copy MCP URL" aria-label="Copy MCP URL">⧉</button>
-        </div>
-      </div>
-
-      <div class="mt-8 flex flex-wrap gap-2 text-xs">
-        <span class="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-white/70">Claude Code</span>
-        <span class="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-white/70">Claude Desktop</span>
-        <span class="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-white/70">Any MCP client</span>
+    <div class="secondary-intro__actions">
+      <a href="#connect" class="btn-aura h-14 rounded-full px-8 text-lg">Connect in minutes</a>
+      <div class="flex items-center gap-2 font-mono text-[13px]">
+        <code class="truncate rounded-lg border border-white/10 bg-white/[0.04] px-4 py-3 text-white/85">{MCP_URL}</code>
+        <button class="copy-btn rounded-lg border border-white/10 bg-white/[0.04] px-3 py-3 text-white/70 transition-colors hover:text-white" data-copy={MCP_URL} title="Copy MCP URL" aria-label="Copy MCP URL">⧉</button>
       </div>
     </div>
-  </section>
 
-  <div class="horizon horizon-dawn" aria-hidden="true">
-    <Engraving scene="dawn" class="absolute inset-0 size-full" />
-  </div>
+    <div class="mt-8 flex flex-wrap gap-2 text-xs">
+      <span class="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-white/70">Claude Code</span>
+      <span class="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-white/70">Claude Desktop</span>
+      <span class="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-white/70">Any MCP client</span>
+    </div>
+  </SecondaryIntro>
 
   <!-- Daylight guide -->
-  <div class="bg-[linear-gradient(var(--day-top),var(--day-low))] text-foreground">
+  <div class="bg-background text-foreground">
     <div class="mx-auto max-w-7xl px-4 py-24 md:px-6 md:py-32">
 
       <!-- 01 Connect -->
       <section id="connect" class="scroll-mt-24" aria-labelledby="connect-title">
-        <p class="font-display text-base font-semibold text-brand-violet">01 · Install</p>
-        <h2 id="connect-title" class="mt-1 max-w-3xl text-balance font-display text-h2 font-bold">Connect in minutes.</h2>
+        <p class="font-display text-base font-semibold text-[#b9abff]">01 · Install</p>
+        <h2 id="connect-title" class="mt-1 max-w-3xl text-balance font-display text-h2 font-normal">Connect in minutes.</h2>
         <p class="mt-4 max-w-[46ch] text-lead text-muted-foreground">
           Social+ isn't listed in a public connector registry — add it manually
           with the server URL. Pick your host below.
@@ -108,7 +88,7 @@ const hosts = [
           {hosts.map((h) => (
             <div class="flex flex-col rounded-xl border border-border bg-background p-6">
               <p class="font-display text-xl font-bold">{h.name}</p>
-              <p class="mt-1 font-mono text-xs text-brand-violet">{h.tag}</p>
+              <p class="mt-1 font-mono text-xs text-[#b9abff]">{h.tag}</p>
               <ol class="mt-4 list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
                 {h.steps.map((s) => <li>{s}</li>)}
               </ol>
@@ -120,14 +100,14 @@ const hosts = [
           <div class="overflow-hidden rounded-xl border border-border bg-background">
             <div class="flex items-center justify-between border-b border-border bg-muted/40 px-5 py-3">
               <p class="font-mono text-xs font-semibold text-muted-foreground">Claude Code · terminal</p>
-              <button class="copy-btn font-mono text-xs text-brand-violet hover:underline" data-copy={CLAUDE_CODE_CMD} title="Copy command">Copy</button>
+              <button class="copy-btn font-mono text-xs text-[#b9abff] hover:underline" data-copy={CLAUDE_CODE_CMD} title="Copy command">Copy</button>
             </div>
             <pre class="overflow-x-auto px-5 py-4 font-mono text-[13px] leading-relaxed"><code>{CLAUDE_CODE_CMD}</code></pre>
           </div>
           <div class="overflow-hidden rounded-xl border border-border bg-background">
             <div class="flex items-center justify-between border-b border-border bg-muted/40 px-5 py-3">
               <p class="font-mono text-xs font-semibold text-muted-foreground">Server URL · every other client</p>
-              <button class="copy-btn font-mono text-xs text-brand-violet hover:underline" data-copy={MCP_URL} title="Copy URL">Copy</button>
+              <button class="copy-btn font-mono text-xs text-[#b9abff] hover:underline" data-copy={MCP_URL} title="Copy URL">Copy</button>
             </div>
             <pre class="overflow-x-auto px-5 py-4 font-mono text-[13px] leading-relaxed"><code>{MCP_URL}</code></pre>
           </div>
@@ -141,8 +121,8 @@ const hosts = [
 
       <!-- 02 Capabilities -->
       <section class="mt-20 md:mt-28" aria-labelledby="tools-title">
-        <p class="font-display text-base font-semibold text-brand-violet">02 · Capabilities</p>
-        <h2 id="tools-title" class="mt-1 max-w-3xl text-balance font-display text-h3 font-bold">What the connector can do.</h2>
+        <p class="font-display text-base font-semibold text-[#b9abff]">02 · Capabilities</p>
+        <h2 id="tools-title" class="mt-1 max-w-3xl text-balance font-display text-h3 font-medium">What the connector can do.</h2>
         <p class="mt-3 max-w-[46ch] text-lead text-muted-foreground">One workflow: from signal to asset to schedule to spend.</p>
         <div class="mt-8 overflow-hidden rounded-xl border border-border bg-background">
           <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-4 border-b border-border bg-muted/40 px-5 py-3 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
@@ -161,15 +141,15 @@ const hosts = [
 
       <!-- 03 Prompts -->
       <section class="mt-20 md:mt-28" aria-labelledby="prompts-title">
-        <p class="font-display text-base font-semibold text-brand-violet">03 · Try it</p>
-        <h2 id="prompts-title" class="mt-1 max-w-3xl text-balance font-display text-h3 font-bold">Copy, paste, post.</h2>
+        <p class="font-display text-base font-semibold text-[#b9abff]">03 · Try it</p>
+        <h2 id="prompts-title" class="mt-1 max-w-3xl text-balance font-display text-h3 font-medium">Copy, paste, post.</h2>
         <p class="mt-3 max-w-[46ch] text-lead text-muted-foreground">Four prompts that cover the whole loop. Paste them straight into Claude.</p>
         <div class="mt-8 grid gap-4 md:grid-cols-2">
           {prompts.map((p) => (
             <div class="group rounded-xl border border-border bg-background p-6">
               <div class="flex items-center justify-between gap-4">
                 <p class="font-display text-lg font-bold">{p.title}</p>
-                <button class="copy-btn shrink-0 font-mono text-xs text-brand-violet hover:underline" data-copy={p.body} title="Copy prompt">Copy</button>
+                <button class="copy-btn shrink-0 font-mono text-xs text-[#b9abff] hover:underline" data-copy={p.body} title="Copy prompt">Copy</button>
               </div>
               <p class="mt-3 text-sm leading-relaxed text-muted-foreground">{p.body}</p>
             </div>
@@ -179,26 +159,26 @@ const hosts = [
 
       <!-- 04 Modules -->
       <section class="mt-20 md:mt-28" aria-labelledby="modules-title">
-        <p class="font-display text-base font-semibold text-brand-violet">04 · Under the hood</p>
-        <h2 id="modules-title" class="mt-1 max-w-3xl text-balance font-display text-h3 font-bold">The product behind the connector.</h2>
+        <p class="font-display text-base font-semibold text-[#b9abff]">04 · Under the hood</p>
+        <h2 id="modules-title" class="mt-1 max-w-3xl text-balance font-display text-h3 font-medium">The product behind the connector.</h2>
         <div class="mt-8 grid gap-4 md:grid-cols-2">
           <div class="rounded-xl border border-border bg-background p-6">
-            <p class="font-mono text-xs font-semibold text-brand-violet">Signal Radar · Add-on $9.99/mo</p>
+            <p class="font-mono text-xs font-semibold text-[#b9abff]">Signal Radar · Add-on $9.99/mo</p>
             <p class="mt-2 font-display text-xl font-bold">Never miss the signal.</p>
             <p class="mt-2 text-sm text-muted-foreground">Social listening, keywords, hashtags, plus weather, sports, and pop culture — segmented by country, city, and category.</p>
           </div>
           <div class="rounded-xl border border-border bg-background p-6">
-            <p class="font-mono text-xs font-semibold text-brand-violet">Visual Lab · included</p>
+            <p class="font-mono text-xs font-semibold text-[#b9abff]">Visual Lab · included</p>
             <p class="mt-2 font-display text-xl font-bold">From idea to on-brand asset.</p>
             <p class="mt-2 text-sm text-muted-foreground">AI image and video generation that respects your brand guidelines, in 1:1, 9:16, and 16:9. Generations billed in credits.</p>
           </div>
           <div class="rounded-xl border border-border bg-background p-6">
-            <p class="font-mono text-xs font-semibold text-brand-violet">Editorial Calendar · included</p>
+            <p class="font-mono text-xs font-semibold text-[#b9abff]">Editorial Calendar · included</p>
             <p class="mt-2 font-display text-xl font-bold">Signals become a schedule.</p>
             <p class="mt-2 text-sm text-muted-foreground">Execution-ready weekly planning for Instagram and LinkedIn — draft, ready, published, with full traceability.</p>
           </div>
           <div class="rounded-xl border border-border bg-background p-6">
-            <p class="font-mono text-xs font-semibold text-brand-violet">Jaina · upgrade</p>
+            <p class="font-mono text-xs font-semibold text-[#b9abff]">Jaina · upgrade</p>
             <p class="mt-2 font-display text-xl font-bold">Paid media copilot.</p>
             <p class="mt-2 text-sm text-muted-foreground">Reads campaign performance, names the winners, and drafts the next move — applied only after you approve.</p>
           </div>
@@ -207,12 +187,12 @@ const hosts = [
 
       <!-- 05 Pricing -->
       <section class="mt-20 md:mt-28" aria-labelledby="pricing-title">
-        <p class="font-display text-base font-semibold text-brand-violet">05 · Pricing</p>
-        <h2 id="pricing-title" class="mt-1 max-w-3xl text-balance font-display text-h3 font-bold">Simple pricing. Serious output.</h2>
+        <p class="font-display text-base font-semibold text-[#b9abff]">05 · Pricing</p>
+        <h2 id="pricing-title" class="mt-1 max-w-3xl text-balance font-display text-h3 font-medium">Simple pricing. Serious output.</h2>
         <p class="mt-3 max-w-[46ch] text-lead text-muted-foreground">One base subscription. Add what you need. Pay for what you generate.</p>
         <div class="mt-8 grid gap-4 lg:grid-cols-3">
           <div class="rounded-xl border border-brand-violet/40 bg-background p-6">
-            <p class="font-mono text-xs font-semibold text-brand-violet">Base plan</p>
+            <p class="font-mono text-xs font-semibold text-[#b9abff]">Base plan</p>
             <p class="mt-2 font-display text-2xl font-bold">Social+ · $19.99/mo</p>
             <ul class="mt-4 space-y-2 text-sm text-muted-foreground">
               <li>Visual Lab image + video generation</li>
@@ -243,8 +223,8 @@ const hosts = [
 
       <!-- 06 Troubleshooting -->
       <section class="mt-20 md:mt-28" aria-labelledby="fix-title">
-        <p class="font-display text-base font-semibold text-brand-violet">06 · Troubleshooting</p>
-        <h2 id="fix-title" class="mt-1 max-w-3xl text-balance font-display text-h3 font-bold">Stuck? Check these first.</h2>
+        <p class="font-display text-base font-semibold text-[#b9abff]">06 · Troubleshooting</p>
+        <h2 id="fix-title" class="mt-1 max-w-3xl text-balance font-display text-h3 font-medium">Stuck? Check these first.</h2>
         <ul class="mt-8 grid gap-4 md:grid-cols-2">
           {[
             ['Connector not listed', 'Restart the host after adding the connector, then check /mcp or the connector list.'],
@@ -262,25 +242,15 @@ const hosts = [
     </div>
   </div>
 
-  <div class="horizon horizon-dusk" aria-hidden="true"></div>
-
   <!-- Night close -->
   <div class="dark bg-[var(--night)] text-white">
     <section class="px-4 py-24 text-center md:px-6 md:py-32">
-      <h2 class="mx-auto max-w-3xl text-balance font-display text-h2 font-bold">Connected? Make something.</h2>
+      <h2 class="mx-auto max-w-3xl text-balance font-display text-h2 font-normal">Connected? Make something.</h2>
       <p class="mx-auto mt-5 max-w-[46ch] text-lead text-white/70">
         Questions about setup or plans — talk to us and we'll get you posting.
       </p>
       <div class="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
-        <ShimmerButton
-          href="mailto:michelle@continuumai.agency"
-          shimmerColor="oklch(94% 0.08 195)"
-          borderRadius="12px"
-          background="linear-gradient(135deg, oklch(52% 0.13 205), oklch(42% 0.2 285))"
-          className="btn-fill h-14 px-9 text-lg font-semibold [--btn-fill:oklch(40%_0.19_272)] shadow-[0_0_48px_-8px_oklch(80%_0.14_195/0.55)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-        >
-          Email Michelle
-        </ShimmerButton>
+        <a href="mailto:michelle@continuumai.agency" class="btn-aura h-14 rounded-full px-8 text-lg">Email Michelle</a>
         <a href="https://wa.me/5491161991009" class="text-base font-medium text-white/75 underline-offset-4 transition-colors hover:text-white hover:underline">
           WhatsApp
         </a>

@@ -1,157 +1,243 @@
 ---
-import { getImage } from 'astro:assets';
-import { OrganicDemo } from './react/product/OrganicDemo';
-import { PerformanceDemo } from './react/product/PerformanceDemo';
-import { AutomationDemo } from './react/product/AutomationDemo';
-
-import headphones from '@/assets/demo/headphones.jpg';
-import watch from '@/assets/demo/watch.jpg';
+import Halftone from './Halftone.astro';
 import sneakers from '@/assets/demo/sneakers.jpg';
+import watch from '@/assets/demo/watch.jpg';
+import headphones from '@/assets/demo/headphones.jpg';
 
-const [h, w, s] = await Promise.all(
-  [headphones, watch, sneakers].map((src) =>
-    getImage({ src, width: 640, height: 640, format: 'webp', quality: 72 }),
-  ),
-);
-
-const photos = [
-  { key: 'headphones', src: h.src, alt: 'Black over-ear headphones on a yellow backdrop', label: 'Headphones' },
-  { key: 'watch', src: w.src, alt: 'White smartwatch on a pale grey surface', label: 'Smartwatch' },
-  { key: 'sneakers', src: s.src, alt: 'Pastel sneakers on a white plinth', label: 'Sneakers' },
+const posts = [
+  { day: 'Mon', image: sneakers, caption: 'Take the long way home.', alt: 'Running shoes on white plinths' },
+  { day: 'Wed', image: watch, caption: 'Every mile counts.', alt: 'A white sports watch' },
+  { day: 'Fri', image: headphones, caption: 'Set the pace with your playlist.', alt: 'Black headphones on yellow' },
 ];
+const formats = ['1:1', '9:16', '16:9'];
 ---
-
-<section id="playthroughs" class="py-16 md:py-24">
-  <div class="mx-auto max-w-7xl px-4 md:px-6">
-    <h2 class="max-w-3xl text-balance font-display text-h2 font-medium text-foreground">See what happens after a post takes off.</h2>
-    <nav class="chapters" aria-label="Product demos">
-      <a href="#organic">Organic+</a>
-      <a href="#performance">Performance+</a>
-      <a href="#automation">Creative+</a>
-    </nav>
-
-    <article tabindex="-1" id="organic" aria-labelledby="organic-title">
-      <div class="outcome">
-        <div>
-          <h3 id="organic-title">Plan a week of posts</h3>
-          <p>See which hooks match your best posts. Review the draft and pick a day to publish it.</p>
-        </div>
-        <a href="https://docs.trycontinuum.ai/organic/calendar">Read the guide ↗</a>
+<div id="product">
+  <section id="organic" tabindex="-1" aria-labelledby="organic-title">
+    <div class="chapter">
+      <div class="copy">
+        <p class="label"><span>01</span> Organic+</p>
+        <h2 id="organic-title">Plan a week<br />of posts.</h2>
+        <p class="description">Continuum looks at which posts your audience saves and shares, then drafts the next ones in your voice. You pick what goes on Instagram.</p>
+        <a href="https://docs.trycontinuum.ai/organic/calendar">Explore the calendar <span aria-hidden="true">↗</span></a>
       </div>
-      <div>
-        <OrganicDemo client:visible={{ rootMargin: '300px' }} photos={photos} />
-      </div>
-      <p class="mt-3 max-w-[80ch] text-xs leading-relaxed text-muted-foreground">
-        Plans and previews for Instagram, Facebook, LinkedIn, TikTok and YouTube. Instagram publishing is live; the other four are built and not yet used in production, so the first post on each goes out supervised with you.
-      </p>
-      <p class="handoff">Instagram posts that beat your median run as paused Meta ads, likes and comments included.</p>
-    </article>
-
-    <article tabindex="-1" id="performance" aria-labelledby="performance-title">
-      <div class="outcome">
-        <div>
-          <h3 id="performance-title">Review a budget move</h3>
-          <p>Move $90 a day from one ad set to another. The total stays the same. You can approve the change or leave the budget alone.</p>
+      <figure>
+        <div class="scene">
+          <Halftone shape="organic" />
+          <div class="prints" aria-live="polite">
+            {posts.map(({image, caption, alt}, index) => (
+              <div class="post" data-position={index} aria-hidden={index !== 0}>
+                <img src={image.src} alt={alt} width={image.width} height={image.height} loading="lazy" />
+                <p>{caption}</p>
+              </div>
+            ))}
+          </div>
         </div>
-        <a href="https://docs.trycontinuum.ai/performance/optimizer">Read the guide ↗</a>
-      </div>
-      <div>
-        <PerformanceDemo client:visible={{ rootMargin: '300px' }} photos={photos} />
-      </div>
-      <p class="handoff">When creative tires, Jaina can queue a Forge render. It reaches Meta paused, after your sign-off. <span class="pilot">Pilot</span></p>
-    </article>
-
-    <article tabindex="-1" id="automation" aria-labelledby="automation-title">
-      <div class="outcome">
-        <div>
-          <h3 id="automation-title">Turn a design into a campaign</h3>
-          <p>Pick the layers that change in an After Effects template. Preview each format before you send the variations to Meta as paused ads.</p>
-        </div>
-        <a href="https://docs.trycontinuum.ai/forge/overview">Read the guide ↗</a>
-      </div>
-      <div>
-        <AutomationDemo client:visible={{ rootMargin: '300px' }} photos={photos} />
-      </div>
-      <p class="handoff">Creative automation is available as a managed pilot.</p>
-    </article>
-
-    <!-- What a buyer asks before booking: control, brand, setup. Each line is something the app does today. -->
-    <div class="mt-12 border-t border-border pt-8 md:mt-24 md:pt-10">
-      <h3 class="font-display text-xl font-bold text-foreground md:text-2xl">What stays in your hands</h3>
-      <dl class="mt-5 grid gap-5 sm:grid-cols-3 sm:gap-10 md:mt-6">
-        <div>
-          <dt class="inline text-sm font-semibold text-foreground sm:block">Control<span class="sm:hidden">.</span></dt>
-          <dd class="inline text-sm leading-relaxed text-muted-foreground sm:mt-2 sm:block">Every budget move waits for you, or runs inside your caps on Autopilot <span class="pilot">Pilot</span>. New ads ship paused, and nothing goes live until a person turns it on.</dd>
-        </div>
-        <div>
-          <dt class="inline text-sm font-semibold text-foreground sm:block">Brand<span class="sm:hidden">.</span></dt>
-          <dd class="inline text-sm leading-relaxed text-muted-foreground sm:mt-2 sm:block">Drafts start from your brand book and your best posts. Forge templates come from your own After Effects projects <span class="pilot">Pilot</span>, and a layer it can't map stops and asks.</dd>
-        </div>
-        <div>
-          <dt class="inline text-sm font-semibold text-foreground sm:block">Setup<span class="sm:hidden">.</span></dt>
-          <dd class="inline text-sm leading-relaxed text-muted-foreground sm:mt-2 sm:block">Bring one live Meta campaign. We connect your account with you on the demo.</dd>
-        </div>
-      </dl>
-      <a href="/#demo" class="btn-aura btn-aura-day mt-8 h-12 rounded-xl px-7 text-base md:mt-10">Book a demo</a>
+        <figcaption>
+          <span>Sample drafts</span>
+          <div role="group" aria-label="Preview a draft">
+            {posts.map(({day}, i) => <button aria-pressed={i === 0}>{day}</button>)}
+          </div>
+        </figcaption>
+      </figure>
     </div>
-  </div>
-</section>
+  </section>
+
+  <section id="performance" tabindex="-1" aria-labelledby="performance-title">
+    <div class="chapter">
+      <div class="copy">
+        <p class="label"><span>02</span> Performance+</p>
+        <h2 id="performance-title">Move your ad budget.</h2>
+        <p class="description">When the cost of reaching new buyers rises, Continuum suggests where to move your Meta budget. Compare the daily spend before you approve.</p>
+        <a href="https://docs.trycontinuum.ai/performance/optimizer">See how budget moves work <span aria-hidden="true">↗</span></a>
+      </div>
+      <figure>
+        <div class="scene">
+          <Halftone shape="performance" />
+          <div class="total">
+            <span>Daily budget</span>
+            <strong>$1,060</strong>
+          </div>
+        </div>
+        <div class="allocation" aria-live="polite" aria-atomic="true">
+          <span>Lookalike <b>$380</b></span>
+          <span>Retargeting <b>$260</b></span>
+          <span>Broad <b>$420</b></span>
+        </div>
+        <figcaption>
+          <span>Sample budget</span>
+          <div role="group" aria-label="Compare ad spend">
+            <button aria-pressed="true">Current</button>
+            <button aria-pressed="false">Move $90</button>
+          </div>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="automation" tabindex="-1" aria-labelledby="automation-title">
+    <div class="chapter">
+      <div class="copy">
+        <p class="label"><span>03</span> Creative+ <small>Managed pilot</small></p>
+        <h2 id="automation-title">One design.<br />Every format.</h2>
+        <p class="description">Start with your After Effects template. Swap the offer, image or headline across formats. Approved ads stay paused in Meta until you launch them.</p>
+        <a href="https://docs.trycontinuum.ai/forge/overview">Explore creative automation <span aria-hidden="true">↗</span></a>
+      </div>
+      <figure>
+        <div class="scene">
+          <Halftone shape="automation" />
+          <div class="ad" data-format="1:1">
+            <img src={sneakers.src} alt="Altotrails shoes" width={sneakers.width} height={sneakers.height} loading="lazy" />
+            <b>ALTOTRAILS</b>
+            <p>Take the long<br />way home.</p>
+          </div>
+        </div>
+        <figcaption>
+          <span>Sample ad</span>
+          <div role="group" aria-label="Preview a format">
+            {formats.map((format, i) => <button aria-pressed={i === 0}>{format}</button>)}
+          </div>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+</div>
 
 <script>
-  const articles = [...document.querySelectorAll<HTMLElement>('#playthroughs article')];
-  const choices = document.querySelectorAll<HTMLAnchorElement>('.choices a, .chapters a');
-  function selectChapter() {
-    const current = articles.find(article => '#' + article.id === location.hash);
-    if (!current && articles.some(article => article.hidden)) return;
-    const selected = current ?? articles[0];
-    articles.forEach(article => article.hidden = article !== selected);
-    choices.forEach(link => {
-      if (link.hash === '#' + selected.id) link.setAttribute('aria-current', 'true');
-      else link.removeAttribute('aria-current');
+  const posts = document.querySelectorAll<HTMLElement>('.prints .post');
+  const amounts = document.querySelectorAll<HTMLElement>('.allocation b');
+  const ad = document.querySelector<HTMLElement>('#automation .ad')!;
+  document.querySelectorAll<HTMLElement>('#product figure').forEach(figure => {
+    const buttons = figure.querySelectorAll('button');
+    buttons.forEach((button, index) => {
+      button.onclick = () => {
+        buttons.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+        switch (figure.closest('section')?.id) {
+          case 'organic':
+            posts.forEach((post, i) => {
+              post.dataset.position = String((i - index + posts.length) % posts.length);
+              post.setAttribute('aria-hidden', String(i !== index));
+            });
+            break;
+          case 'performance':
+            const move = index === 1 ? 90 : 0;
+            amounts[0].textContent = '$' + (380 - move);
+            amounts[1].textContent = '$' + (260 + move);
+            break;
+          case 'automation':
+            ad.dataset.format = button.textContent.trim();
+            break;
+        }
+      };
     });
-    if (current) {
-      current.focus({ preventScroll: true });
-      current.scrollIntoView({ block: 'start' });
-    }
-  }
-  selectChapter();
-  window.addEventListener('hashchange', selectChapter);
+  });
 </script>
 
 <style>
-  .chapters { display: flex; flex-wrap: wrap; gap: .4rem clamp(.9rem,4vw,3rem); margin-top: 2rem; border-bottom: 1px solid var(--color-border); }
-  .chapters a { padding: .85rem 0; border-bottom: 2px solid transparent; color: var(--color-muted-foreground); font-size: clamp(.9rem,2vw,1.125rem); }
-  .chapters a[aria-current], .chapters a:hover { color: var(--color-foreground); border-color: #6652ff; }
-  article { scroll-margin-top: 5rem; }
-  article:focus-visible { outline: none; }
-  article:focus-visible h3 { outline: 2px solid #6652ff; outline-offset: .25rem; width: fit-content; }
-  .outcome { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding-block: 2rem; }
-  .outcome h3 { font: 500 clamp(1.7rem,3vw,2.4rem)/1.15 var(--font-display); }
-  .outcome p { max-width: 60ch; color: var(--color-muted-foreground); margin-top: .55rem; line-height: 1.5; }
-  .outcome a { font-weight: 700; color: #4935cc; }
-  .outcome a:hover { text-decoration: underline; }
-
-  /* The thread between chapters: one quiet line saying where the work goes next. */
-  .handoff {
-    margin-top: 1rem;
-    max-width: 48rem;
-    padding-left: 1.25rem;
-    text-indent: -1.25rem;
-    font-size: 0.9375rem;
-    line-height: 1.5;
-    color: var(--color-muted-foreground);
+  #product { background: #0a0a0c; color: #f5f1e9; }
+  section { --accent: #83ebe0; overflow: clip; border-top: 1px solid #ffffff20; }
+  #performance { --accent: #b9abff; }
+  #automation { --accent: #ffaeaa; }
+  .chapter {
+    display: grid;
+    align-items: center;
+    grid-template-columns: .92fr 1.08fr;
+    gap: 5%;
+    max-width: 90rem;
+    margin: auto;
+    padding: clamp(4rem,7.5vw,8rem) 6%;
   }
-  .handoff::before { content: "↳"; display: inline-block; width: 1.25rem; text-indent: 0; color: var(--color-brand-violet); }
-  /* The app's Preview mark, for capabilities the sales register lists as pilot. */
-  .pilot {
-    display: inline-block;
-    margin-left: 0.375rem;
-    text-indent: 0;
-    border: 1px solid var(--color-border);
-    border-radius: 9999px;
-    padding: 0.0625rem 0.5rem;
-    font-size: 0.75rem;
-    font-weight: 500;
-    line-height: 1.25rem;
+  .copy { z-index: 1; }
+  .label { display: flex; align-items: center; gap: 1rem; font-size: 1.15rem; color: var(--accent); }
+  .label span { font: .82rem var(--font-geist-mono); opacity: .88; }
+  .label small { color: #b4b4bb; font-size: .86rem; }
+  h2 { margin: 1.6rem 0; font: 400 clamp(3.1rem,5.2vw,5.6rem)/1 var(--font-display); letter-spacing: -.025em; text-wrap: balance; }
+  .description { color: #bdbdc6; font-size: clamp(1.05rem,1.4vw,1.3rem); line-height: 1.5; max-width: 38ch; }
+  a { display: inline-flex; gap: .65rem; align-items: center; font-weight: 600; margin-top: 1.4rem; min-height: 2.75rem; }
+  a span { color: var(--accent); }
+  a:hover { text-decoration: underline; text-underline-offset: .3em; }
+  figure { min-width: 0; }
+  .scene { position: relative; display: grid; place-items: center; aspect-ratio: 1.32; isolation: isolate; }
+  figcaption {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 2rem;
+    position: relative;
+    font-size: .94rem;
+    color: #bdbdc6;
+  }
+  [role="group"] { display: flex; border: 1px solid #ffffff26; padding: .14rem; border-radius: 2rem; background: #101014; }
+  button { padding: 0 .95rem; min-height: 2.75rem; border-radius: 2rem; cursor: pointer; color: #d6d6df; font-weight: 600; }
+  button:hover { color: white; background: #ffffff10; }
+  button[aria-pressed="true"] { background: #f5f1e9; color: #101014; }
+  .prints { width: 41%; aspect-ratio: 4/5; position: relative; }
+  .post {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: #f6f2ea;
+    border-radius: .6rem;
+    box-shadow: 0 .45rem 2rem #0006;
+    overflow: hidden;
+    color: #121216;
+    z-index: 2;
+    rotate: -4deg;
+  }
+  .post img { aspect-ratio: 1; object-fit: cover; width: 100%; }
+  .post p { margin: auto 6%; font-size: clamp(.75rem,1vw,1.05rem); font-weight: 650; line-height: 1.2; }
+  .post[data-position="1"] { z-index: 1; translate: 24% 0; rotate: 11deg; }
+  .post[data-position="2"] { z-index: 0; translate: -23% 3%; rotate: -16deg; }
+  .total { text-align: center; position: relative; font-size: clamp(.8rem,1.2vw,1.1rem); }
+  .total strong { display: block; font: 450 clamp(2.4rem,4.4vw,5rem)/1 var(--font-display); }
+  .allocation { position: relative; display: flex; justify-content: center; gap: 8%; font-size: .9rem; color: #bdbdc6; }
+  .allocation b { display: block; text-align: center; color: #fff; font-size: 1.28rem; font-variant-numeric: tabular-nums; }
+  .ad {
+    position: relative;
+    width: 49%;
+    aspect-ratio: 1;
+    background: #e4e3df;
+    color: #113e32;
+    container-type: inline-size;
+    box-shadow: 0 .75rem 3rem #0005;
+    overflow: hidden;
+  }
+  .ad img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ad::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 52%, #f1efe8 84%); }
+  .ad[data-format="16:9"]::after { background: linear-gradient(90deg,#e4e3df 40%,transparent 62%); }
+  .ad p, .ad b { position: absolute; z-index: 1; left: 6%; }
+  .ad p { bottom: 6%; font: 550 11cqw/.92 var(--font-display); letter-spacing: -.02em; color: #113e32; }
+  .ad b { top: 6%; font: 700 4.6cqw var(--font-futura); letter-spacing: .07em; }
+  .ad[data-format="9:16"] { width: 36%; aspect-ratio: 9/16; }
+  .ad[data-format="9:16"] p { font-size: 14cqw; }
+  .ad[data-format="16:9"] { width: 73%; aspect-ratio: 16/9; }
+  .ad[data-format="16:9"] img { width: 60%; left: 40%; }
+  .ad[data-format="16:9"] p { font-size: 7cqw; }
+  .ad[data-format="16:9"] b { font-size: 3cqw; }
+  @media (prefers-reduced-motion: no-preference) {
+    .post { transition: rotate .4s ease, translate .4s ease; }
+    .ad { transition: width .32s ease, aspect-ratio .32s ease; }
+  }
+  @media (min-width: 861px) {
+    #performance .chapter { grid-template-columns: 1.08fr .92fr; }
+    #performance .copy { grid-column: 2; grid-row: 1; }
+    #performance figure { grid-column: 1; grid-row: 1; }
+  }
+  @media (max-width: 860px) {
+    .chapter { grid-template-columns: 1fr; gap: 1.6rem; padding: 4rem 6%; }
+    figure { width: min(100%,32rem); margin: auto; }
+    .scene { aspect-ratio: 1.24; }
+    figcaption { margin-top: 1.25rem; }
+    h2 { font-size: clamp(2.6rem,9.5vw,4rem); margin: 1rem 0; }
+    .description { max-width: 46ch; }
+    .prints { width: 46%; }
+    .post p { font-size: clamp(.65rem, 2.8vw, .95rem); }
+    .ad { width: 56%; }
+    .ad[data-format="9:16"] { width: 40%; }
+    .allocation { gap: 6%; font-size: .84rem; }
+    button { padding-inline: .72rem; }
+    figcaption { gap: .65rem; font-size: .875rem; }
   }
 </style>

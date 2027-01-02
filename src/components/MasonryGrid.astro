@@ -40,26 +40,77 @@ const items = await Promise.all(
 
 ---
 <section id="showcase" aria-labelledby="work-title" class="mx-auto max-w-7xl px-4 py-16 text-white md:px-6 md:py-24">
-  <h2 id="work-title" class="font-display text-h2 font-medium">Made with Continuum</h2>
+  <div class="heading">
+    <h2 id="work-title" class="font-display text-h2 font-normal">Made with Continuum</h2>
+    <div class="browse" hidden>
+      <button aria-label="Previous campaign">←</button>
+      <button aria-label="Next campaign">→</button>
+    </div>
+  </div>
   <div class="work" role="region" aria-label="Campaign videos" tabindex="0">
     {items.map(item => (
-      <video
+      <div class="clip">
+        <video
         src={item.src} poster={item.poster} width={item.w} height={item.h}
         playsinline muted controls preload="none" loading="lazy" aria-label={item.label}
-      ></video>
+        ></video>
+        <button hidden class="play-clip" aria-label={'Play ' + item.label}><span aria-hidden="true">▶</span></button>
+      </div>
     ))}
   </div>
 </section>
 <style>
-  .work { display: flex; align-items: center; gap: 1rem; overflow-x: auto; padding: 2rem 0 1rem; scroll-snap-type: x proximity; }
-  video { flex: none; max-height: min(62svh,30rem); width: auto; max-width: min(78vw,28rem); border-radius: .85rem; scroll-snap-align: start; }
+  .heading { display: flex; justify-content: space-between; align-items: end; gap: 1rem; }
+  .browse:not([hidden]) { display: flex; gap: .5rem; }
+  .browse button, .play-clip span { display: grid; place-items: center; width: 2.8rem; height: 2.8rem; border-radius: 50%; }
+  button { cursor: pointer; }
+  .browse button { font-size: 1.4rem; border: 1px solid #fff4; }
+  .browse button:hover { background: #ffffff17; }
+  .work { display: flex; gap: 1rem; overflow-x: auto; padding-block: clamp(1.5rem,3vw,3rem) .5rem; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .clip { position: relative; flex: none; scroll-snap-align: start; }
+  video { height: min(62svh,29rem); width: auto; max-width: min(76vw,32rem); border-radius: .85rem; background: #121216; object-fit: cover; }
+  video[controls] { object-fit: contain; }
+  .play-clip { position: absolute; inset: 0; border-radius: .85rem; }
+  .play-clip span { position: absolute; bottom: 1rem; left: 1rem; font-size: .9rem; background: #08080bbf; }
+  .play-clip:is(:hover,:focus-visible) span { color: #111; background: #f5f1e9; }
+  @media (max-width: 600px) {
+    h2 { font-size: min(2.3rem,9vw); }
+    .work { gap: .65rem; }
+    video { height: min(108vw,25rem); }
+  }
 </style>
 <script>
+  const work = document.querySelector<HTMLElement>('.work')!;
+  const browse = document.querySelector<HTMLElement>('#showcase .browse')!;
+  browse.hidden = false;
+  browse.querySelectorAll('button').forEach((button, i) => {
+    button.onclick = () => {
+      const items = [...work.querySelectorAll<HTMLElement>('.clip')];
+      const start = work.getBoundingClientRect().left;
+      const atEnd = work.scrollLeft + work.clientWidth >= work.scrollWidth - 1;
+      const target = i === 1
+        ? (atEnd ? items[0] : items.find(item => item.getBoundingClientRect().left > start + 2))
+        : items.reverse().find(item => item.getBoundingClientRect().left < start - 2) ?? items[0];
+      if (target) work.scrollBy({
+        left: target.getBoundingClientRect().left - start,
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      });
+    };
+  });
   const clips = document.querySelectorAll<HTMLVideoElement>('.work video');
   const visibility = new IntersectionObserver(entries => {
     for (const entry of entries) if (!entry.isIntersecting) (entry.target as HTMLVideoElement).pause();
   });
   clips.forEach(video => {
+    const play = video.parentElement!.querySelector('button')!;
+    video.controls = false;
+    play.hidden = false;
+    play.onclick = () => {
+      play.hidden = true;
+      video.controls = true;
+      video.focus({ preventScroll: true });
+      video.play().catch(() => { video.controls = true; });
+    };
     visibility.observe(video);
     video.onplay = () => clips.forEach(other => { if (video !== other) other.pause(); });
   });

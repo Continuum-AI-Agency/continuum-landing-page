@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Team from '../components/Team.astro';
 import Footer from '../components/Footer.astro';
 import SiteNav from '../components/SiteNav.astro';
+import SecondaryIntro from '../components/SecondaryIntro.astro';
 
 const SITE = 'https://trycontinuum.ai';
 
@@ -41,26 +42,22 @@ const breadcrumbSchema = {
 <Layout
   title="About Continuum: a production line for ads that get better"
   description="Meet the team building Continuum, the intelligent creative factory for performance marketers, designers, and agencies."
-  appearance="light"
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(orgSchema)} />
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(breadcrumbSchema)} />
 
   <SiteNav />
-  <div class="min-h-screen bg-[linear-gradient(var(--day-top),var(--day-low))] text-foreground">
-
-    <header class="mx-auto max-w-6xl px-4 pb-8 pt-32 md:px-6 md:pt-40">
-      <h1 class="max-w-4xl text-balance font-display text-h2 font-bold">A production line for ads that get better.</h1>
-      <p class="mt-6 max-w-[46ch] text-lead text-muted-foreground">
-        Creative at scale is a render farm. A factory is a render farm with a spec, a gate, and a memory. We build the factory.
-      </p>
-    </header>
-
+  <SecondaryIntro
+    eyebrow="Continuum / About"
+    title="A production line for ads that get better."
+    description="Creative at scale is a render farm. A factory is a render farm with a spec, a gate, and a memory. We build the factory."
+  />
+  <div class="min-h-screen bg-background text-foreground">
     <Team />
 
     <section class="pb-24" aria-labelledby="more-title">
       <div class="mx-auto max-w-6xl px-4 md:px-6">
-        <h2 id="more-title" class="font-display text-h3 font-bold">More from us.</h2>
+        <h2 id="more-title" class="font-display text-h3 font-medium">More from us.</h2>
         <ul class="mt-8 grid gap-4 md:grid-cols-3">
           {links.map((l) => (
             <li>
@@ -77,9 +74,9 @@ const breadcrumbSchema = {
 
   <div class="dark bg-[var(--night)] text-foreground">
     <section class="px-4 py-24 text-center md:px-6">
-      <h2 class="text-balance font-display text-h2 font-bold">Stand up your creative factory.</h2>
+      <h2 class="text-balance font-display text-h2 font-normal">Stand up your creative factory.</h2>
       <div class="mt-10 flex justify-center">
-        <a href="/#demo" class="btn-aura h-14 rounded-xl px-9 text-lg">Book a demo</a>
+        <a href="/#demo" class="btn-aura h-14 rounded-full px-9 text-lg">Book a demo</a>
       </div>
     </section>
     <Footer />

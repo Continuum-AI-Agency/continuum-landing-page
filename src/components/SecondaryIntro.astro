@@ -1,0 +1,225 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  description?: string;
+  compact?: boolean;
+  centered?: boolean;
+}
+
+const { eyebrow, title, description, compact = false, centered = false } = Astro.props;
+---
+
+<section
+  class:list={[
+    'secondary-intro',
+    compact && 'secondary-intro--compact',
+    centered && 'secondary-intro--centered',
+  ]}
+  aria-labelledby="secondary-intro-title"
+>
+  <picture class="secondary-intro__art" aria-hidden="true">
+    <source media="(max-width: 43rem)" srcset="/assets/hero/horizon-phone.avif" />
+    <source media="(max-width: 70rem)" srcset="/assets/hero/horizon-tablet.avif" />
+    <img src="/assets/hero/horizon-wide.avif" alt="" width="2400" height="1500" />
+  </picture>
+  <div class="secondary-intro__wash" aria-hidden="true"></div>
+
+  <div class="secondary-intro__inner">
+    <p class="secondary-intro__eyebrow">{eyebrow}</p>
+    <h1 id="secondary-intro-title">{title}</h1>
+    {description && <p class="secondary-intro__description">{description}</p>}
+    <slot name="description" />
+    <slot />
+  </div>
+</section>
+
+<style>
+  .secondary-intro {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    min-height: clamp(25rem, 48vw, 37rem);
+    overflow: hidden;
+    color: var(--star);
+    background: var(--night);
+  }
+
+  .secondary-intro--compact {
+    min-height: clamp(21rem, 38vw, 30rem);
+  }
+
+  .secondary-intro__art,
+  .secondary-intro__wash {
+    position: absolute;
+    inset: 0;
+  }
+
+  .secondary-intro__art {
+    z-index: -2;
+  }
+
+  .secondary-intro__art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
+  }
+
+  .secondary-intro__wash {
+    z-index: -1;
+    background:
+      linear-gradient(90deg, oklch(14.5% 0.005 285 / 0.98) 0%, oklch(14.5% 0.005 285 / 0.88) 28%, oklch(14.5% 0.005 285 / 0.52) 55%, oklch(14.5% 0.005 285 / 0.12) 82%),
+      linear-gradient(0deg, oklch(14.5% 0.005 285 / 0.72), transparent 48%, oklch(14.5% 0.005 285 / 0.35));
+  }
+
+  .secondary-intro__wash::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+    opacity: 0.17;
+    background-image: radial-gradient(circle, oklch(95% 0.012 85 / 0.7) 0.8px, transparent 0.9px);
+    background-size: 7px 7px;
+    mask-image: linear-gradient(90deg, black 0%, transparent 72%);
+  }
+
+  .secondary-intro__inner {
+    width: min(100%, 80rem);
+    min-width: 0;
+    align-self: center;
+    margin: 0 auto;
+    padding: clamp(4rem, 8vw, 8rem) 1rem;
+  }
+
+  .secondary-intro__inner :global(.secondary-intro__actions > *) { max-width: 100%; }
+
+  .secondary-intro__eyebrow {
+    margin: 0;
+    color: var(--hero-cyan);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .secondary-intro h1 {
+    max-width: 56rem;
+    margin: 0.9rem 0 0;
+    color: var(--star);
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 6.3vw, 5.8rem);
+    overflow-wrap: anywhere;
+    font-weight: 450;
+    letter-spacing: -0.025em;
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  .secondary-intro__description,
+  .secondary-intro :global(.secondary-intro__description) {
+    max-width: 47rem;
+    margin: 1.5rem 0 0;
+    color: oklch(95% 0.012 85 / 0.74);
+    font-size: clamp(1.05rem, 1.8vw, 1.3rem);
+    line-height: 1.55;
+  }
+
+  .secondary-intro__description :global(a),
+  .secondary-intro :global(.secondary-intro__description a) {
+    color: var(--star);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+
+  .secondary-intro--centered {
+    text-align: center;
+  }
+
+  .secondary-intro--centered .secondary-intro__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .secondary-intro--centered h1,
+  .secondary-intro--centered .secondary-intro__description,
+  .secondary-intro--centered :global(.secondary-intro__description) {
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  .secondary-intro :global(.secondary-intro__stats) {
+    display: grid;
+    width: min(100%, 48rem);
+    margin: 2.5rem 0 0;
+    gap: 0.75rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .secondary-intro :global(.secondary-intro__stats > div) {
+    padding: 1.1rem 1.25rem;
+    border: 1px solid oklch(95% 0.012 85 / 0.16);
+    border-radius: 0.85rem;
+    background: oklch(95% 0.012 85 / 0.06);
+  }
+
+  .secondary-intro :global(.secondary-intro__stats dd) {
+    margin: 0;
+    color: var(--star);
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .secondary-intro :global(.secondary-intro__stats dt) {
+    margin-top: 0.45rem;
+    color: oklch(95% 0.012 85 / 0.62);
+    font-size: 0.84rem;
+  }
+
+  .secondary-intro :global(.secondary-intro__actions) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .secondary-intro :global(.secondary-intro__meta) {
+    margin-top: 1.25rem;
+    color: oklch(95% 0.012 85 / 0.7);
+    font-size: 0.9rem;
+  }
+
+  @media (min-width: 48rem) {
+    .secondary-intro__inner {
+      padding-right: 1.5rem;
+      padding-left: 1.5rem;
+    }
+
+    .secondary-intro :global(.secondary-intro__stats) {
+      gap: 1rem;
+    }
+  }
+
+  @media (max-width: 43rem) {
+    .secondary-intro__wash {
+      background:
+        linear-gradient(90deg, oklch(14.5% 0.005 285 / 0.94), oklch(14.5% 0.005 285 / 0.58)),
+        linear-gradient(0deg, oklch(14.5% 0.005 285 / 0.76), transparent 56%);
+    }
+
+    .secondary-intro__art img {
+      object-position: 62% center;
+    }
+
+    .secondary-intro :global(.secondary-intro__stats) {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

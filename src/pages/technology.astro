@@ -1,10 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Sky from '../components/Sky.astro';
-import Engraving from '../components/Engraving.astro';
 import SiteNav from '../components/SiteNav.astro';
 import Footer from '../components/Footer.astro';
-import { ShimmerButton } from '../components/ui/shimmer-button';
+import SecondaryIntro from '../components/SecondaryIntro.astro';
 
 const stats = [
   { value: '10K+', label: 'Variants per brief' },
@@ -60,59 +58,46 @@ const chapters = [
 <Layout
   title="The Intelligent Creative Factory | Continuum AI Platform"
   description="Continuum ingests your design system, generates on-brand creative between AI and rendering automations, and stages approved renders on Meta as paused ads."
-  appearance="light"
 >
-  <Sky />
   <SiteNav />
 
-  <!-- Night hero -->
-  <section class="relative overflow-hidden bg-[var(--night)] pb-20 pt-32 text-white md:pb-28 md:pt-40">
-    <div class="mx-auto max-w-7xl px-4 md:px-6">
-      <p class="font-display text-base font-semibold text-brand-violet">Continuum / Technology</p>
-      <h1 class="mt-2 max-w-4xl text-balance font-display text-h2 font-bold">
-        The Intelligent Creative Factory.
-      </h1>
-      <p class="mt-5 max-w-[46ch] text-lead text-white/70">
-        We ingest your design system, generate on-brand content between AI and
-        rendering automations, and stage approved renders on your Meta ad sets
-        as paused ads. Integrate with
-        <a href="/social-plus/" class="font-semibold text-white underline underline-offset-4 hover:text-white/80">Social+ for Claude</a>
-        or see <a href="/#pricing" class="font-semibold text-white underline underline-offset-4 hover:text-white/80">pricing</a>.
-      </p>
-      <dl class="mt-12 grid max-w-3xl gap-4 sm:grid-cols-3">
-        {stats.map((s) => (
-          <div class="rounded-xl border border-white/10 bg-white/[0.04] p-6">
-            <dd class="font-display text-4xl font-bold tabular-nums">{s.value}</dd>
-            <dt class="mt-2 text-sm text-white/60">{s.label}</dt>
-          </div>
-        ))}
-      </dl>
-    </div>
-  </section>
-
-  <div class="horizon horizon-dawn" aria-hidden="true">
-    <Engraving scene="dawn" class="absolute inset-0 size-full" />
-  </div>
+  <SecondaryIntro eyebrow="Continuum / Technology" title="The Intelligent Creative Factory.">
+    <p slot="description" class="secondary-intro__description">
+      We ingest your design system, generate on-brand content between AI and
+      rendering automations, and stage approved renders on your Meta ad sets
+      as paused ads. Integrate with
+      <a href="/social-plus/">Social+ for Claude</a>
+      or see <a href="/#pricing">pricing</a>.
+    </p>
+    <dl class="secondary-intro__stats">
+      {stats.map((s) => (
+        <div>
+          <dd>{s.value}</dd>
+          <dt>{s.label}</dt>
+        </div>
+      ))}
+    </dl>
+  </SecondaryIntro>
 
   <!-- Daylight chapters -->
-  <div class="bg-[linear-gradient(var(--day-top),var(--day-low))] text-foreground">
+  <div class="bg-background text-foreground">
     <div class="mx-auto max-w-7xl px-4 py-24 md:px-6 md:py-32">
-      <h2 class="max-w-3xl text-balance font-display text-h2 font-bold">Ingest. Generate. Deliver.</h2>
+      <h2 class="max-w-3xl text-balance font-display text-h2 font-normal">Ingest. Generate. Deliver.</h2>
       <p class="mt-5 max-w-[46ch] text-lead text-muted-foreground">
         Three stages, one factory. Each stage runs on your design system and your performance data.
       </p>
 
       {chapters.map((c) => (
         <article id={c.id} class="mt-20 scroll-mt-24 md:mt-28" aria-labelledby={`${c.id}-title`}>
-          <p class="font-display text-base font-semibold text-brand-violet">{c.index} · {c.eyebrow}</p>
-          <h3 id={`${c.id}-title`} class="mt-1 max-w-3xl text-balance font-display text-h3 font-bold">{c.title}</h3>
+          <p class="font-display text-base font-semibold text-[#b9abff]">{c.index} · {c.eyebrow}</p>
+          <h3 id={`${c.id}-title`} class="mt-1 max-w-3xl text-balance font-display text-h3 font-medium">{c.title}</h3>
           <p class="mt-3 max-w-[46ch] text-lead text-muted-foreground">
             {c.id === 'generate' ? (
               <>
                 Node-based workflows draft image and video concepts while our auto-scaling render fleet
                 finishes templates at production grade — and every variant passes brand validation before
                 a human ever reviews it, including web accessibility standards like
-                <a href="https://www.w3.org/WAI/standards-guidelines/wcag/" class="font-semibold text-brand-violet underline-offset-4 hover:underline"> WCAG 2.1</a>.
+                <a href="https://www.w3.org/WAI/standards-guidelines/wcag/" class="font-semibold text-[#b9abff] underline-offset-4 hover:underline"> WCAG 2.1</a>.
               </>
             ) : c.lead}
           </p>
@@ -135,20 +120,20 @@ const chapters = [
 
       <!-- Validation console, kept from the previous page, restyled -->
       <article class="mt-20 md:mt-28" aria-label="Brand validation example">
-        <p class="font-display text-base font-semibold text-brand-violet">Gate · Validation</p>
-        <h3 class="mt-1 max-w-3xl text-balance font-display text-h3 font-bold">Every variant passes the gate before review.</h3>
+        <p class="font-display text-base font-semibold text-[#b9abff]">Gate · Validation</p>
+        <h3 class="mt-1 max-w-3xl text-balance font-display text-h3 font-medium">Every variant passes the gate before review.</h3>
         <p class="mt-3 max-w-[46ch] text-lead text-muted-foreground">16 variants checked against brand spec v4.2 in strict mode. 15 passed, 1 warning, 0 blocked.</p>
         <div class="mt-8 overflow-hidden rounded-xl border border-border bg-background font-mono text-[13px]">
           <div class="flex items-center justify-between border-b border-border bg-muted/40 px-5 py-3">
             <span class="text-xs text-muted-foreground">brand-check · batch_01J2K</span>
-            <span class="rounded-full border border-brand-violet/30 bg-brand-violet/10 px-2.5 py-0.5 text-[11px] font-semibold text-brand-violet">Strict Mode</span>
+            <span class="rounded-full border border-brand-violet/30 bg-brand-violet/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#b9abff]">Strict Mode</span>
           </div>
           <ul class="divide-y divide-border/60 px-5">
-            <li class="flex items-center justify-between py-2.5"><span><span class="text-green-600">✓</span> BRAND_SCORE</span><span class="font-semibold">94 / 100 · Pass</span></li>
-            <li class="flex items-center justify-between py-2.5"><span><span class="text-green-600">✓</span> TONE_CHECK</span><span class="font-semibold">Formal · Pass</span></li>
-            <li class="flex items-center justify-between py-2.5"><span><span class="text-green-600">✓</span> COLOR_PALETTE</span><span class="font-semibold">Aligned · Pass</span></li>
-            <li class="flex items-center justify-between py-2.5"><span><span class="text-green-600">✓</span> CONTRAST_RATIO</span><span class="font-semibold">8.2 : 1 · Pass</span></li>
-            <li class="flex items-center justify-between py-2.5"><span><span class="text-amber-600">!</span> LOGO_CLEARANCE</span><span class="font-semibold">14px · Warn</span></li>
+            <li class="flex items-center justify-between py-2.5"><span><span class="text-emerald-300">✓</span> BRAND_SCORE</span><span class="font-semibold">94 / 100 · Pass</span></li>
+            <li class="flex items-center justify-between py-2.5"><span><span class="text-emerald-300">✓</span> TONE_CHECK</span><span class="font-semibold">Formal · Pass</span></li>
+            <li class="flex items-center justify-between py-2.5"><span><span class="text-emerald-300">✓</span> COLOR_PALETTE</span><span class="font-semibold">Aligned · Pass</span></li>
+            <li class="flex items-center justify-between py-2.5"><span><span class="text-emerald-300">✓</span> CONTRAST_RATIO</span><span class="font-semibold">8.2 : 1 · Pass</span></li>
+            <li class="flex items-center justify-between py-2.5"><span><span class="text-amber-300">!</span> LOGO_CLEARANCE</span><span class="font-semibold">14px · Warn</span></li>
           </ul>
           <p class="border-t border-border bg-muted/40 px-5 py-3 text-xs text-muted-foreground">Batch validation complete — ready for the review queue.</p>
         </div>
@@ -156,8 +141,8 @@ const chapters = [
 
       <!-- Formats -->
       <article class="mt-20 md:mt-28" aria-label="Output formats">
-        <p class="font-display text-base font-semibold text-brand-violet">Output · Every format</p>
-        <h3 class="mt-1 max-w-3xl text-balance font-display text-h3 font-bold">Same brief. Every format.</h3>
+        <p class="font-display text-base font-semibold text-[#b9abff]">Output · Every format</p>
+        <h3 class="mt-1 max-w-3xl text-balance font-display text-h3 font-medium">Same brief. Every format.</h3>
         <div class="mt-8 grid gap-4 sm:grid-cols-3">
           {[
             ['9:16', 'Story', 'Tall crops for Reels, TikTok, Shorts.'],
@@ -165,7 +150,7 @@ const chapters = [
             ['16:9', 'Display', 'Landscape for YouTube and display.'],
           ].map(([ratio, name, body]) => (
             <div class="rounded-xl border border-border bg-background p-6">
-              <p class="font-mono text-xs font-semibold text-brand-violet">{ratio}</p>
+              <p class="font-mono text-xs font-semibold text-[#b9abff]">{ratio}</p>
               <p class="mt-2 font-display text-xl font-bold">{name}</p>
               <p class="mt-2 text-sm text-muted-foreground">{body}</p>
             </div>
@@ -175,25 +160,15 @@ const chapters = [
     </div>
   </div>
 
-  <div class="horizon horizon-dusk" aria-hidden="true"></div>
-
   <!-- Night close -->
   <div class="dark bg-[var(--night)] text-white">
     <section class="px-4 py-24 text-center md:px-6 md:py-32">
-      <h2 class="mx-auto max-w-3xl text-balance font-display text-h2 font-bold">Stand up your creative factory.</h2>
+      <h2 class="mx-auto max-w-3xl text-balance font-display text-h2 font-normal">Stand up your creative factory.</h2>
       <p class="mx-auto mt-5 max-w-[46ch] text-lead text-white/70">
         Tell us what you ship each week. We'll show you the line that ships it.
       </p>
       <div class="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
-        <ShimmerButton
-          href="/#demo"
-          shimmerColor="oklch(94% 0.08 195)"
-          borderRadius="12px"
-          background="linear-gradient(135deg, oklch(52% 0.13 205), oklch(42% 0.2 285))"
-          className="btn-fill h-14 px-9 text-lg font-semibold [--btn-fill:oklch(40%_0.19_272)] shadow-[0_0_48px_-8px_oklch(80%_0.14_195/0.55)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-        >
-          Book a demo
-        </ShimmerButton>
+        <a href="/#demo" class="btn-aura h-14 rounded-full px-8 text-lg">Book a demo</a>
         <a href="/" class="text-base font-medium text-white/75 underline-offset-4 transition-colors hover:text-white hover:underline">
           Back to site
         </a>

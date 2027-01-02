@@ -1,6 +1,8 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Footer from '../../components/Footer.astro';
+import SiteNav from '../../components/SiteNav.astro';
+import SecondaryIntro from '../../components/SecondaryIntro.astro';
 import { PortableText } from 'astro-portabletext';
 import BodyType from '../../components/blog/BodyType.astro';
 import {
@@ -88,40 +90,27 @@ const breadcrumbSchema = {
   {faqSchema && <script type="application/ld+json" slot="head" set:html={jsonLd(faqSchema)} />}
   <script type="application/ld+json" slot="head" set:html={jsonLd(breadcrumbSchema)} />
 
+  <SiteNav />
   <div class="relative min-h-screen bg-background text-foreground font-sans selection:bg-primary/20 selection:text-primary">
-    <nav class="sticky top-0 z-50 flex items-center justify-between px-6 py-4 md:px-12 border-b border-border/10 bg-background/80 backdrop-blur-md">
-      <a href="/blog/" class="group flex items-center gap-2 font-display text-[10px] tracking-wide text-foreground hover:text-primary transition-colors">
-        <span class="text-muted-foreground/40 group-hover:text-primary group-hover:-translate-x-0.5 transition-all">←</span>
-        Blog
-      </a>
-      <a href="/" class="font-display text-[10px] tracking-wide text-muted-foreground hover:text-primary transition-colors">
-        Continuum
-      </a>
-    </nav>
+    <article>
+      <SecondaryIntro eyebrow={post.category} title={post.title} compact>
+        <div class="secondary-intro__meta flex flex-wrap items-center gap-3 font-mono text-[10px] tracking-wide">
+          <time datetime={publishedAt.toISOString()}>{formatPostDate(publishedAt)}</time>
+          <span aria-hidden="true">•</span>
+          <span>{readingTime} min read</span>
+        </div>
+        <p class="secondary-intro__meta">
+          By <span class="font-medium text-white">{post.author}</span>
+          {post.authorTitle ? `, ${post.authorTitle} of Continuum` : ' of Continuum'}
+        </p>
+      </SecondaryIntro>
 
-    <article class="mx-auto max-w-3xl px-6 py-16 md:py-24">
+      <div class="mx-auto max-w-3xl px-6 py-16 md:py-24">
       <nav aria-label="Breadcrumb" class="mb-8 text-[11px] tracking-wide font-mono text-muted-foreground/60">
         <a href="/" class="hover:text-primary transition-colors">Home</a>
         <span class="mx-2">/</span>
         <a href="/blog/" class="hover:text-primary transition-colors">Blog</a>
       </nav>
-
-      <header class="mb-12">
-        <div class="flex flex-wrap items-center gap-3 text-[10px] tracking-wide font-mono mb-6">
-          <span class="text-primary font-bold">{post.category}</span>
-          <span class="text-muted-foreground/40">•</span>
-          <time datetime={publishedAt.toISOString()} class="text-muted-foreground/70">{formatPostDate(publishedAt)}</time>
-          <span class="text-muted-foreground/40">•</span>
-          <span class="text-muted-foreground/70">{readingTime} min read</span>
-        </div>
-        <h1 class="text-3xl md:text-5xl font-bold font-display text-foreground leading-[1.1] tracking-tight">
-          {post.title}
-        </h1>
-        <p class="mt-6 text-sm text-muted-foreground">
-          By <span class="text-foreground font-medium">{post.author}</span>
-          {post.authorTitle ? `, ${post.authorTitle} of Continuum` : ' of Continuum'}
-        </p>
-      </header>
 
       <div class="prose-blog">
         <PortableText value={post.content ?? []} components={{ type: { table: BodyType, break: BodyType, image: BodyType } }} />
@@ -180,6 +169,7 @@ const breadcrumbSchema = {
         <a href="/blog/" class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
           <span>←</span> Back to all articles
         </a>
+      </div>
       </div>
     </article>
   </div>

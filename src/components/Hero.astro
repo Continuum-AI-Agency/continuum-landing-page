@@ -1,5 +1,6 @@
 ---
 import BrandPreview from './BrandPreview.astro';
+import Wordmark from './Wordmark.astro';
 import SiteNav from './SiteNav.astro';
 ---
 <section class="launch dark" aria-labelledby="intro">
@@ -10,13 +11,7 @@ import SiteNav from './SiteNav.astro';
     <img src="/assets/hero/horizon-phone.avif" alt="" fetchpriority="high" />
   </picture>
   <div class="pitch">
-    <h1 id="intro" class="hero-wordmark" aria-label="Continuum">
-      {Array.from('CONTINUUM', letter => (
-        <span aria-hidden="true">
-          {letter === 'O' ? <img src="/assets/hero/black-hole.webp" alt="" width="412" height="412" /> : letter}
-        </span>
-      ))}
-    </h1>
+    <h1 id="intro" aria-label="Continuum"><Wordmark /></h1>
     <p>Turn your best posts into<br /><strong>your next ads.</strong></p>
     <div class="actions">
       <a href="#demo">Book a demo <span aria-hidden="true">→</span></a>
@@ -49,23 +44,6 @@ import SiteNav from './SiteNav.astro';
   picture { position: absolute; inset: 0; z-index: -2; mask-image: linear-gradient(transparent 62%, black 90%); }
   picture img { position: absolute; left: 50%; top: 90.5%; width: 132%; max-width: none; translate: -42% -33%; }
   .pitch { min-width: 0; padding: 2rem 0 max(9rem,calc(20svh + 3.25rem)); }
-  h1 {
-    display: grid;
-    grid-template-columns: repeat(9,1fr);
-    align-items: center;
-    width: min(95.2vw,128rem);
-    margin: auto;
-  }
-  h1 span { position: relative; }
-  h1 img {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    translate: -50% -50%;
-    width: 1.18em;
-    max-width: none;
-    mask-image: radial-gradient(closest-side,black 70%,transparent);
-  }
   p { margin: 4.8svh auto 0; font: 400 clamp(1.75rem,3.7vw,3.75rem)/1.08 var(--font-display); letter-spacing: -.012em; }
   strong { font-weight: 450; }
   .actions {
@@ -94,7 +72,6 @@ import SiteNav from './SiteNav.astro';
   }
   @media (max-width: 600px) {
     .pitch { padding-bottom: calc(12svh + 3.25rem); }
-    h1 { font-size: 8.6vw; }
     p { font-size: 7.65vw; line-height: 1.13; }
     .actions { font-size: .9375rem; }
     .actions > a { padding: 0 1.1rem; gap: .4rem; min-height: 3rem; }

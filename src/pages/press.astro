@@ -1,6 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Footer from '../components/Footer.astro';
+import SiteNav from '../components/SiteNav.astro';
+import SecondaryIntro from '../components/SecondaryIntro.astro';
 import { formatPostDate, jsonLd, listAllPosts } from '../lib/posts';
 
 const SITE = 'https://trycontinuum.ai';
@@ -47,30 +49,17 @@ const breadcrumbSchema = {
   <script type="application/ld+json" slot="head" set:html={jsonLd(personSchema)} />
   <script type="application/ld+json" slot="head" set:html={jsonLd(breadcrumbSchema)} />
 
+  <SiteNav />
   <div class="relative min-h-screen bg-background text-foreground font-sans selection:bg-primary/20 selection:text-primary">
-    <nav class="sticky top-0 z-50 flex items-center justify-between px-6 py-4 md:px-12 border-b border-border/10 bg-background/80 backdrop-blur-md">
-      <a href="/" class="group flex items-center gap-2 font-display text-[10px] tracking-wide text-foreground hover:text-primary transition-colors">
-        <span class="text-muted-foreground/40 group-hover:text-primary group-hover:-translate-x-0.5 transition-all">←</span>
-        Continuum
-      </a>
-      <span class="font-sans text-[9px] font-bold tracking-wide text-muted-foreground border border-border/20 px-3 py-1 rounded-full bg-card/40">
-        Press
-      </span>
-    </nav>
+    <SecondaryIntro eyebrow="Press & Media" title="Continuum in the News">
+      <p slot="description" class="secondary-intro__description">
+        Continuum founder &amp; CEO <span class="font-medium text-white">Michelle Shocron</span> on
+        AI in marketing, building in artificial intelligence, and the road from Mercado Libre to founding
+        an AI company — featured across Latin America's business and technology press.
+      </p>
+    </SecondaryIntro>
 
-    <main class="mx-auto max-w-5xl px-6 py-20 md:py-28">
-      <header class="mb-16 max-w-3xl">
-        <p class="text-[10px] tracking-wide text-primary font-bold font-mono mb-5">Press &amp; Media</p>
-        <h1 class="text-4xl md:text-6xl font-bold font-display tracking-tight leading-none text-foreground">
-          Continuum in the News
-        </h1>
-        <p class="mt-6 text-base md:text-lg text-muted-foreground leading-relaxed">
-          Continuum founder &amp; CEO <span class="text-foreground font-medium">Michelle Shocron</span> on
-          AI in marketing, building in artificial intelligence, and the road from Mercado Libre to founding
-          an AI company — featured across Latin America's business and technology press.
-        </p>
-      </header>
-
+    <div class="mx-auto max-w-5xl px-6 py-20 md:py-28">
       <div class="flex flex-col gap-px bg-border/30 rounded-xl overflow-hidden border border-border/30">
         {pressPosts.map((post) => (
           <article class="bg-background hover:bg-card/40 transition-colors duration-300 p-8 md:p-10">
@@ -109,7 +98,7 @@ const breadcrumbSchema = {
           </article>
         ))}
       </div>
-    </main>
+    </div>
   </div>
 
   <Footer />

@@ -30,7 +30,7 @@
 @import "tw-animate-css";
 
 /* ── 1. Dark mode strategy ───────────────────────────────────────────────── */
-@custom-variant dark (&:where(.dark, .dark *):not(:where(.app-theme, .app-theme *)));
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* Base UI emits data-orientation; shadcn base-nova styles against these. */
 @custom-variant data-horizontal (&[data-orientation="horizontal"]);
@@ -47,7 +47,7 @@
   --star:    oklch(95% 0.012 85);
   --day-top: oklch(95.5% 0.012 245);
   --day-low: oklch(97.5% 0.008 80);
-  /* Card padding for shadcn Card on the page; .app-theme tightens it to the app density. */
+  /* Shared card spacing. */
   --card-pad: 1.5rem;
   --card-gap: 1.5rem;
 
@@ -443,46 +443,6 @@
   }
 }
 
-/* ── Product windows: the shipped app's light theme (Continuum-Frontend globals.css).
-   Tool register only. Nothing from the landing's world styling leaks in here. ── */
-.app-theme {
-  color-scheme: light;
-  font-family: "Geist", system-ui, sans-serif;
-  font-weight: 400;
-  --background: #fdfdfd;
-  --foreground: #16162a;
-  --card: #f5f4ff;
-  --card-foreground: #16162a;
-  --popover: #ffffff;
-  --popover-foreground: #16162a;
-  --primary: #5a48f9;
-  --primary-foreground: #ffffff;
-  --secondary: #0ea5e9;
-  --secondary-foreground: #0f172a;
-  --muted: #eeecfc;
-  --muted-foreground: #5c5b7a;
-  --accent: #7b6bff;
-  --accent-foreground: #0f172a;
-  --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
-  --success: #16a34a;
-  --success-foreground: #ffffff;
-  --warning: #b45309;
-  --border: #e4e2f7;
-  --input: #e4e2f7;
-  --ring: #5a48f9;
-  --radius: 0.5rem;
-  --chart-1: #5a48f9;
-  --chart-2: #22c55e;
-  --chart-3: #f59e0b;
-  --chart-4: #7b6bff;
-  --chart-5: #ec4899;
-  --card-pad: 0.6875rem;
-  --card-gap: 0.625rem;
-  background: var(--background);
-  color: var(--foreground);
-}
-
 /* Button bloom from the app: a brand fill grows from the pointer on hover. */
 @utility btn-fill {
   position: relative;
@@ -636,38 +596,15 @@
   .btn-aura svg { transition: none; }
 }
 
-/* ── Product-window motion, borrowed from the app ───────────────────────────
-   Forge's indeterminate render bar, a flash on rows an approval just changed, and Forge's
-   preview loop. */
-@keyframes forge-indeterminate {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(300%); }
-}
-@keyframes pf-row-flash {
-  from { background-color: color-mix(in oklch, var(--primary) 22%, transparent); }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .pf-row-flash { animation: pf-row-flash 1.4s cubic-bezier(0.22, 1, 0.36, 1); }
-}
-
-/* Scroll-linked arrivals for plan cards and founder photos. */
+/* Scroll-linked arrival for founder photos. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .sv-arrive,
     .sv-converge {
-      animation-fill-mode: both;
-      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+      animation: sv-converge auto cubic-bezier(0.22,1,0.36,1) both;
       animation-timeline: view();
+      animation-range: entry 40% cover 55%;
     }
-    .sv-arrive {
-      animation-name: sv-arrive;
-      animation-range: entry calc(5% + var(--i, 0) * 7%) cover calc(28% + var(--i, 0) * 7%);
-    }
-    .sv-converge { animation-name: sv-converge; animation-range: entry 40% cover 55%; }
   }
-}
-@keyframes sv-arrive {
-  from { opacity: 0; translate: 0 28px; }
 }
 @keyframes sv-converge {
   from { translate: 14px 0; }
